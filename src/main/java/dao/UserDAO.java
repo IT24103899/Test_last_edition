@@ -11,7 +11,7 @@ public class UserDAO {
 
     public List<User> getAllUsers() throws SQLException {
         List<User> users = new ArrayList<>();
-        String sql = "SELECT id, username, password, full_name, email, role, created_at FROM bus_management.users ORDER BY created_at DESC";
+        String sql = "SELECT DISTINCT id, username, password, full_name, email, role, created_at FROM bus_management.users ORDER BY created_at DESC";
         
         System.out.println("🔍 Starting getAllUsers() method");
         System.out.println("📝 SQL Query: " + sql);

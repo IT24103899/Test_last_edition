@@ -1,460 +1,557 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
+<%@ page import="dao.UserDAO, model.User, java.util.List" %>
 <%
     String userRole = (String) session.getAttribute("userRole");
     if (session.getAttribute("loggedInUser") == null || !"admin".equals(userRole)) {
         response.sendRedirect(request.getContextPath() + "/jsp/login.jsp");
         return;
     }
+    
+    // Load users directly from DAO
+    UserDAO userDAO = new UserDAO();
+    List<User> users = userDAO.getAllUsers();
 %>
 <!DOCTYPE html>
-<html lang="en">
+<html>
 <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
     <title>User Management</title>
-    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/admin-dashboard.css">
-    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/user-management.css?ts=<%= System.currentTimeMillis() %>">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
-
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        
+        .dashboard {
+            display: flex;
+            min-height: 100vh;
+        }
+        
+        .sidebar {
+            width: 280px;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            box-shadow: 0 25px 50px rgba(0,0,0,0.1);
+            border-right: 1px solid rgba(255,255,255,0.3);
+        }
+        
+        .sidebar h2 {
+            padding: 30px 25px;
+            color: #2c3e50;
+            font-size: 1.5rem;
+            font-weight: 700;
+            border-bottom: 1px solid rgba(102, 126, 234, 0.1);
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .sidebar ul {
+            list-style: none;
+            padding: 20px 0;
+        }
+        
+        .sidebar li {
+            margin: 5px 15px;
+        }
+        
+        .sidebar a {
+            display: flex;
+            align-items: center;
+            padding: 15px 20px;
+            color: #2c3e50;
+            text-decoration: none;
+            border-radius: 12px;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+        
+        .sidebar a:hover, .sidebar a.active {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            transform: translateX(5px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);
+        }
+        
+        .sidebar i {
+            margin-right: 12px;
+            width: 20px;
+            text-align: center;
+        }
+        
+        .main-content {
+            flex: 1;
+            padding: 30px;
+            overflow-y: auto;
+        }
+        
+        .header {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            padding: 25px 30px;
+            border-radius: 20px;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.1);
+            border: 1px solid rgba(255,255,255,0.3);
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .header h1 {
+            color: #2c3e50;
+            font-size: 2rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            color: #2c3e50;
+            font-weight: 600;
+        }
+        
+        .user-info i {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 10px;
+            border-radius: 50%;
+            font-size: 1.2rem;
+        }
+        
+        .role-badge {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 25px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .logout-btn {
+            background: linear-gradient(135deg, #f093fb, #f5576c);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 25px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        .logout-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(245, 87, 108, 0.3);
+        }
+        
+        .stats-section {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .stat-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 16px;
+            padding: 25px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+            border: 1px solid rgba(255,255,255,0.3);
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+        }
+        
+        .stat-card.total::before { background: linear-gradient(90deg, #667eea, #764ba2); }
+        .stat-card.admin::before { background: linear-gradient(90deg, #f093fb, #f5576c); }
+        .stat-card.passenger::before { background: linear-gradient(90deg, #4facfe, #00f2fe); }
+        .stat-card.staff::before { background: linear-gradient(90deg, #43e97b, #38f9d7); }
+        
+        .stat-number {
+            font-size: 2rem;
+            font-weight: 800;
+            color: #2c3e50;
+            margin: 10px 0;
+        }
+        
+        .stat-label {
+            color: #7f8c8d;
+            font-weight: 600;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .actions-section {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.1);
+            border: 1px solid rgba(255,255,255,0.3);
+            margin-bottom: 30px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .actions-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #667eea, #764ba2, #f093fb, #f5576c);
+            background-size: 300% 100%;
+            animation: gradientShift 3s ease infinite;
+        }
+        
+        .actions-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+        
+        .actions-header h2 {
+            color: #2c3e50;
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+        
+        .add-user-btn {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 25px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .add-user-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);
+        }
+        
+        .search-filter {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+        }
+        
+        .search-box {
+            flex: 1;
+            min-width: 250px;
+            position: relative;
+        }
+        
+        .search-box input {
+            width: 100%;
+            padding: 15px 20px 15px 50px;
+            border: 2px solid rgba(102, 126, 234, 0.2);
+            border-radius: 25px;
+            font-size: 1rem;
+            background: rgba(255, 255, 255, 0.9);
+            transition: all 0.3s ease;
+        }
+        
+        .search-box input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.15);
+        }
+        
+        .search-box i {
+            position: absolute;
+            left: 18px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #7f8c8d;
+        }
+        
+        .filter-select {
+            padding: 15px 20px;
+            border: 2px solid rgba(102, 126, 234, 0.2);
+            border-radius: 25px;
+            font-size: 1rem;
+            background: rgba(255, 255, 255, 0.9);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .filter-select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.15);
+        }
+        
+        .users-table-container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.1);
+            border: 1px solid rgba(255,255,255,0.3);
+            overflow: hidden;
+        }
+        
+        .users-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        .users-table th {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 20px;
+            text-align: left;
+            font-weight: 700;
+            text-transform: uppercase;
+            font-size: 0.85rem;
+            letter-spacing: 0.5px;
+        }
+        
+        .users-table td {
+            padding: 20px;
+            border-bottom: 1px solid rgba(102, 126, 234, 0.1);
+            color: #2c3e50;
+        }
+        
+        .users-table tbody tr {
+            transition: all 0.3s ease;
+        }
+        
+        .users-table tbody tr:hover {
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.05), rgba(118, 75, 162, 0.05));
+            transform: scale(1.01);
+        }
+        
+        .role-tag {
+            padding: 6px 12px;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .role-admin { background: rgba(240, 147, 251, 0.2); color: #8e44ad; }
+        .role-passenger { background: rgba(79, 172, 254, 0.2); color: #3498db; }
+        .role-staff { background: rgba(67, 233, 123, 0.2); color: #27ae60; }
+        
+        .action-buttons {
+            display: flex;
+            gap: 8px;
+        }
+        
+        .btn-edit, .btn-delete {
+            padding: 8px 12px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .btn-edit {
+            background: linear-gradient(135deg, #4facfe, #00f2fe);
+            color: white;
+        }
+        
+        .btn-edit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(79, 172, 254, 0.3);
+        }
+        
+        .btn-delete {
+            background: linear-gradient(135deg, #f093fb, #f5576c);
+            color: white;
+        }
+        
+        .btn-delete:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(245, 87, 108, 0.3);
+        }
+        
+        @keyframes gradientShift {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+    </style>
 </head>
 <body>
     <div class="dashboard">
         <div class="sidebar">
-            <h2>Bus Booking System</h2>
+            <h2><i class="fas fa-bus"></i> Bus System</h2>
             <ul>
                 <li><a href="${pageContext.request.contextPath}/jsp/admin-dashboard.jsp"><i class="fas fa-home"></i> Dashboard</a></li>
                 <li><a href="${pageContext.request.contextPath}/jsp/user-management.jsp" class="active"><i class="fas fa-users"></i> User Management</a></li>
                 <li><a href="${pageContext.request.contextPath}/jsp/bus-info.jsp"><i class="fas fa-bus"></i> Bus Management</a></li>
-                <li><a href="${pageContext.request.contextPath}/jsp/schedule-management.jsp"><i class="fas fa-calendar"></i> Schedule Management</a></li>
-                <li><a href="${pageContext.request.contextPath}/jsp/booking-history.jsp"><i class="fas fa-chart-bar"></i> Bookings</a></li>
-                <li><a href="${pageContext.request.contextPath}/logout"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+                <li><a href="${pageContext.request.contextPath}/schedule-management"><i class="fas fa-calendar"></i> Schedule Management</a></li>
+                <li><a href="${pageContext.request.contextPath}/jsp/booking.jsp"><i class="fas fa-ticket-alt"></i> Bookings</a></li>
             </ul>
         </div>
         
         <div class="main-content">
             <div class="header">
-                <h1>User Management</h1>
+                <h1><i class="fas fa-users-cog"></i> User Management</h1>
                 <div class="user-info">
-                    <i class="fas fa-user"></i> <%= session.getAttribute("userFullName") %> 
-                    <span class="role-badge admin">Admin</span>
+                    <i class="fas fa-user-shield"></i>
+                    <span>Welcome, <%= session.getAttribute("userFullName") %></span>
+                    <span class="role-badge">Admin</span>
+                    <a href="${pageContext.request.contextPath}/logout" class="logout-btn">
+                        <i class="fas fa-sign-out-alt"></i> Logout
+                    </a>
                 </div>
             </div>
             
-<div class="card user-management-card">
-    <h2><i class="fas fa-users-cog"></i> User Management</h2>
-    <button id="addUserBtn" class="btn-primary">Add New User</button>
-
-    <!-- Filter Bar -->
-    <div class="filter-bar">
-        <button class="filter-btn active" data-role="all">
-            <i class="fas fa-users"></i> All (<span id="count-all">0</span>)
-        </button>
-        <button class="filter-btn" data-role="admin">
-            <i class="fas fa-user-shield"></i> Admin (<span id="count-admin">0</span>)
-        </button>
-        <button class="filter-btn" data-role="staff">
-            <i class="fas fa-user-tie"></i> Staff (<span id="count-staff">0</span>)
-        </button>
-        <button class="filter-btn" data-role="passenger">
-            <i class="fas fa-user"></i> Passenger (<span id="count-passenger">0</span>)
-        </button>
-    </div>
-    
-    <!-- Users Grid Container -->
-    <div class="users-grid-container">
-        <div class="users-grid" id="usersGrid">
-            <div style="text-align: center; padding: 40px; color: #666; grid-column: 1 / -1;">
-                <i class="fas fa-spinner fa-spin" style="font-size: 24px;"></i>
-                <p>Loading users...</p>
-            </div>
-        </div>
-    </div>
-
-    <!-- User Modal -->
-    <div id="userModal" class="modal hidden">
-        <div class="modal-content">
-            <span class="close-btn">&times;</span>
-            <h2 id="modalTitle">Add New User</h2>
-            <form id="userForm">
-                <div class="form-row">
-                    <div class="form-group">
-                        <label>Full Name</label>
-                        <input type="text" id="fullName" name="fullName" placeholder="John Doe">
-                    </div>
-                    <div class="form-group">
-                        <label>Email</label>
-                        <input type="email" id="email" name="email" placeholder="john@example.com">
-                    </div>
+            <div class="stats-section">
+                <div class="stat-card total">
+                    <div class="stat-number"><%= users.size() %></div>
+                    <div class="stat-label">Total Users</div>
                 </div>
-                <div class="form-group" id="currentPasswordGroup" style="display: none;">
-                    <label>Current Password</label>
-                    <div class="relative">
-                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                            <i class="fas fa-lock text-gray-400"></i>
-                        </div>
-                        <input type="password" id="currentPassword" name="currentPassword" 
-                               placeholder="Enter current password" 
-                               class="w-full pl-10 pr-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
-                    </div>
+                <div class="stat-card admin">
+                    <div class="stat-number"><%= users.stream().mapToInt(u -> "admin".equals(u.getRole()) ? 1 : 0).sum() %></div>
+                    <div class="stat-label">Administrators</div>
                 </div>
-                <div class="form-row">
-                    <div class="form-group">
-                        <label>Username</label>
-                        <input type="text" id="username" name="username" placeholder="johndoe" required>
-                    </div>
-                    <div class="form-group">
-                        <label>Password</label>
-                        <input type="password" id="password" name="password" placeholder="••••••••" required>
-                    </div>
+                <div class="stat-card passenger">
+                    <div class="stat-number"><%= users.stream().mapToInt(u -> "passenger".equals(u.getRole()) ? 1 : 0).sum() %></div>
+                    <div class="stat-label">Passengers</div>
                 </div>
-                <div class="form-group">
-                    <label>Role</label>
-                    <select id="role" name="role">
-                        <option value="passenger">Passenger</option>
-                        <option value="staff">Staff</option>
-                        <option value="admin">Admin</option>
-                    </select>
-                </div>
-                <div class="form-actions">
-                    <button type="button" class="btn-secondary cancel-edit">Cancel</button>
-                    <button type="submit" class="btn-primary">Save User</button>
-                </div>
-            </form>
-        </div>
-    </div>
-</div>
-        </div>
-    </div>
-<script>
-    let allUsers = [];
-    let currentFilter = 'all';
-    
-    function loadUserData() {
-        fetch('${pageContext.request.contextPath}/fixed-user-data')
-            .then(response => {
-                if (!response.ok) throw new Error('HTTP error ' + response.status);
-                return response.json();
-            })
-            .then(data => {
-                console.log('Received data:', data);
-                allUsers = data.users || [];
-                updateCounts();
-                filterUsers();
-                
-                // Apply animation classes after loading
-                setTimeout(() => {
-                    document.querySelector('.user-management-card').classList.add('floating');
-                    document.querySelector('.btn-primary').classList.add('glow');
-                }, 500);
-            })
-            .catch(error => {
-                console.error('Error loading users:', error);
-                document.getElementById('usersGrid').innerHTML = 
-                    '<div style="text-align: center; padding: 40px; color: #dc3545; grid-column: 1 / -1;">Failed to load users</div>';
-            });
-    }
-    
-    function updateCounts() {
-        const counts = {
-            all: allUsers.length,
-            admin: allUsers.filter(user => user.role === 'admin').length,
-            staff: allUsers.filter(user => user.role === 'staff').length,
-            passenger: allUsers.filter(user => user.role === 'passenger').length
-        };
-        
-        document.getElementById('count-all').textContent = counts.all;
-        document.getElementById('count-admin').textContent = counts.admin;
-        document.getElementById('count-staff').textContent = counts.staff;
-        document.getElementById('count-passenger').textContent = counts.passenger;
-    }
-    
-    function filterUsers() {
-        let filteredUsers = allUsers;
-        if (currentFilter !== 'all') {
-            filteredUsers = allUsers.filter(user => user.role === currentFilter);
-        }
-        displayUsers(filteredUsers);
-    }
-    
-    function displayUsers(users) {
-        const usersGrid = document.getElementById('usersGrid');
-        
-        if (!users || users.length === 0) {
-            usersGrid.innerHTML = '<div style="text-align: center; padding: 40px; color: #666; grid-column: 1 / -1;">No users found</div>';
-            return;
-        }
-        
-        let html = '';
-        users.forEach((user, index) => {
-            const role = (user.role || 'passenger').toLowerCase();
-            const roleIcon = getRoleIcon(role);
-            const roleColor = getRoleColor(role);
-            
-            html += '<div class="user-card ' + role + '">';
-            html += '<div class="user-header">';
-            html += '<div class="user-avatar">';
-            html += getAvatarContent(user.fullName, role);
-            html += '</div>';
-            html += '<div class="user-info">';
-            html += '<h4>' + (user.fullName || 'Unknown User') + '</h4>';
-            html += '<span class="user-role ' + role + '">' + (user.role || 'Passenger') + '</span>';
-            html += '</div>';
-            html += '</div>';
-            html += '<div class="user-body">';
-            html += '<div class="user-detail"><i class="fas fa-user"></i>' + (user.username || 'N/A') + '</div>';
-            html += '<div class="user-detail"><i class="fas fa-envelope"></i>' + (user.email || 'N/A') + '</div>';
-            html += '<div class="user-detail"><i class="fas fa-calendar"></i>' + (user.createdAt || 'N/A') + '</div>';
-            html += '<div class="user-detail"><i class="fas fa-id-badge"></i>ID: ' + (user.id || 'N/A') + '</div>';
-            html += '</div>';
-            html += '<div class="user-actions">';
-            html += '<button class="btn-edit" onclick="editUser(' + user.id + ')"><i class="fas fa-edit"></i> Edit</button>';
-            html += '<button class="btn-delete" data-id="' + user.id + '"><i class="fas fa-trash"></i> Delete</button>';
-            html += '</div>';
-            html += '</div>';
-        });
-        
-        usersGrid.innerHTML = html;
-        attachDeleteListeners();
-    }
-    
-    function getRoleIcon(role) {
-        switch(role) {
-            case 'admin': return 'fas fa-user-shield';
-            case 'staff': return 'fas fa-user-tie';
-            default: return 'fas fa-user';
-        }
-    }
-    
-    function getRoleColor(role) {
-        switch(role) {
-            case 'admin': return '#dc3545';
-            case 'staff': return '#ffc107';
-            default: return '#28a745';
-        }
-    }
-    
-    function getAvatarContent(fullName, role) {
-        const initials = getInitials(fullName);
-        const avatarStyle = getAvatarStyle(fullName);
-        
-        return `
-            <div class="avatar-face ${avatarStyle}">
-                <div class="avatar-initials">${initials}</div>
-                <div class="avatar-features">
-                    <div class="eyes">
-                        <div class="eye left"></div>
-                        <div class="eye right"></div>
-                    </div>
-                    <div class="mouth"></div>
-                </div>
-                <div class="role-indicator ${role}">
-                    <i class="${getRoleIcon(role)}"></i>
+                <div class="stat-card staff">
+                    <div class="stat-number"><%= users.stream().mapToInt(u -> "staff".equals(u.getRole()) ? 1 : 0).sum() %></div>
+                    <div class="stat-label">Staff Members</div>
                 </div>
             </div>
-        `;
-    }
-    
-    function getInitials(fullName) {
-        if (!fullName) return 'U';
-        const names = fullName.split(' ');
-        if (names.length >= 2) {
-            return names[0].charAt(0).toUpperCase() + names[1].charAt(0).toUpperCase();
+        
+        <div class="actions-section">
+            <div class="actions-header">
+                <h2>Manage Users</h2>
+                <button class="add-user-btn" onclick="addUser()">
+                    <i class="fas fa-plus"></i> Add New User
+                </button>
+            </div>
+            
+            <div class="search-filter">
+                <div class="search-box">
+                    <i class="fas fa-search"></i>
+                    <input type="text" id="searchInput" placeholder="Search users by name, username, or email...">
+                </div>
+                <select class="filter-select" id="roleFilter">
+                    <option value="">All Roles</option>
+                    <option value="admin">Admin</option>
+                    <option value="passenger">Passenger</option>
+                    <option value="staff">Staff</option>
+                </select>
+            </div>
+        </div>
+        
+        <div class="users-table-container">
+            <table class="users-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Username</th>
+                        <th>Full Name</th>
+                        <th>Email</th>
+                        <th>Role</th>
+                        <th>Created At</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="usersTableBody">
+                    <% for (User user : users) { %>
+                    <tr>
+                        <td><%= user.getId() %></td>
+                        <td><%= user.getUsername() != null ? user.getUsername() : "N/A" %></td>
+                        <td><%= user.getFullName() != null ? user.getFullName() : "N/A" %></td>
+                        <td><%= user.getEmail() != null ? user.getEmail() : "N/A" %></td>
+                        <td><span class="role-tag role-<%= user.getRole() != null ? user.getRole() : "passenger" %>"><%= user.getRole() != null ? user.getRole().toUpperCase() : "PASSENGER" %></span></td>
+                        <td><%= user.getCreatedAt() != null ? user.getCreatedAt() : "N/A" %></td>
+                        <td>
+                            <div class="action-buttons">
+                                <button class="btn-edit" onclick="editUser(<%= user.getId() %>)">
+                                    <i class="fas fa-edit"></i> Edit
+                                </button>
+                                <button class="btn-delete" onclick="deleteUser(<%= user.getId() %>)">
+                                    <i class="fas fa-trash"></i> Delete
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                    <% } %>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        function addUser() {
+            alert('Add user functionality to be implemented');
         }
-        return fullName.charAt(0).toUpperCase();
-    }
-    
-    function getAvatarStyle(fullName) {
-        if (!fullName) return 'style1';
-        const hash = fullName.split('').reduce((a, b) => {
-            a = ((a << 5) - a) + b.charCodeAt(0);
-            return a & a;
-        }, 0);
-        const styles = ['style1', 'style2', 'style3', 'style4', 'style5'];
-        return styles[Math.abs(hash) % styles.length];
-    }
-
-    document.addEventListener('DOMContentLoaded', function() {
-        loadUserData();
         
-        // Apply initial animation classes
-        setTimeout(() => {
-            const card = document.querySelector('.user-management-card');
-            if (card) card.classList.add('floating');
-            
-            const button = document.querySelector('.btn-primary');
-            if (button) button.classList.add('glow');
-            
-            // Animation classes applied
-        }, 1000);
-
-        // Filter functionality
-        document.querySelectorAll('.filter-btn').forEach(btn => {
-            btn.addEventListener('click', function() {
-                document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
-                this.classList.add('active');
-                currentFilter = this.dataset.role;
-                filterUsers();
-            });
-        });
+        function editUser(id) {
+            alert('Edit user functionality to be implemented for user ID: ' + id);
+        }
         
-        // Auto-refresh users every 30 seconds
-        setInterval(() => {
-            loadUserData();
-        }, 30000);
-
-        const form = document.getElementById('userForm');
-        const modal = document.getElementById('userModal');
-        let currentEditId = null;
-
-        // Form submission handler
-        document.getElementById('userForm').addEventListener('submit', function(e) {
-            e.preventDefault();
-
-            const formData = new FormData(this);
-            const userData = Object.fromEntries(formData.entries());
-
-            console.log("Form data to submit:", userData);
-            console.log("Current edit ID:", currentEditId);
-
-            // Critical: Only add ID if we're updating
-            if (currentEditId) {
-                userData.id = parseInt(currentEditId);
-                console.log("Updating user with ID:", userData.id);
+        function deleteUser(id) {
+            if (confirm('Are you sure you want to delete this user?')) {
+                alert('Delete user functionality to be implemented for user ID: ' + id);
             }
-
-            const endpoint = currentEditId ? 
-                '${pageContext.request.contextPath}/update-user' : 
-                '${pageContext.request.contextPath}/fixed-add-user';
-
-            fetch(endpoint, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json'
-                },
-                body: JSON.stringify(userData)
-            })
-            .then(response => {
-                if (!response.ok) {
-                    return response.json().then(err => { 
-                        console.error('Server error response:', err);
-                        throw new Error(err.error || 'Failed to save user'); 
-                    });
-                }
-                return response.json();
-            })
-            .then(data => {
-                console.log("Server response:", data);
+        }
+        
+        // Search and filter functionality
+        document.getElementById('searchInput').addEventListener('input', filterUsers);
+        document.getElementById('roleFilter').addEventListener('change', filterUsers);
+        
+        function filterUsers() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            const roleFilter = document.getElementById('roleFilter').value;
+            const rows = document.querySelectorAll('#usersTableBody tr');
+            
+            rows.forEach(row => {
+                const username = row.cells[1].textContent.toLowerCase();
+                const fullName = row.cells[2].textContent.toLowerCase();
+                const email = row.cells[3].textContent.toLowerCase();
+                const role = row.cells[4].textContent.toLowerCase();
                 
-                loadUserData();
-                document.getElementById('userModal').classList.add('hidden');
+                const matchesSearch = !searchTerm || 
+                    username.includes(searchTerm) ||
+                    fullName.includes(searchTerm) ||
+                    email.includes(searchTerm);
                 
-                // Show correct success message BEFORE resetting currentEditId
-                const successMessage = currentEditId ? 
-                    'User updated successfully!' : 
-                    'User added successfully!';
-                    
-                alert(successMessage);
+                const matchesRole = !roleFilter || role.includes(roleFilter.toLowerCase());
                 
-                // NOW reset the edit state
-                currentEditId = null;
-                document.getElementById('modalTitle').textContent = 'Add New User';
-                document.getElementById('userForm').reset();
-            })
-            .catch(error => {
-                console.error('Error:', error);
-                alert('Error: ' + error.message);
+                row.style.display = matchesSearch && matchesRole ? '' : 'none';
             });
-        });
-
-        // Add new user button
-        document.getElementById('addUserBtn').addEventListener('click', () => {
-            currentEditId = null;
-            document.getElementById('modalTitle').textContent = 'Add New User';
-            document.getElementById('userForm').reset();
-            document.getElementById('userModal').classList.remove('hidden');
-        });
-
-        document.querySelector('.cancel-edit').addEventListener('click', function() {
-            modal.classList.add('hidden');
-            currentEditId = null;
-            document.getElementById('modalTitle').textContent = 'Add New User';
-            form.reset();
-        });
-
-        document.querySelector('.close-btn').addEventListener('click', function() {
-            modal.classList.add('hidden');
-            currentEditId = null;
-            document.getElementById('modalTitle').textContent = 'Add New User';
-            form.reset();
-        });
-    });
-
-    // Add event listeners for delete buttons after cards are loaded
-    function attachDeleteListeners() {
-        document.querySelectorAll('.btn-delete').forEach(btn => {
-            btn.addEventListener('click', (e) => {
-                const userId = e.target.closest('button').dataset.id;
-
-                if (confirm('Are you sure you want to delete this user?')) {
-                    fetch('${pageContext.request.contextPath}/delete-user', {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-                        body: 'id=' + encodeURIComponent(userId)
-                    })
-                        .then(response => {
-                            if (!response.ok) throw new Error('Failed to delete user');
-                            return response.json();
-                        })
-                        .then(data => {
-                            if (data.success) {
-                                alert('User deleted successfully!');
-                                setTimeout(() => loadUserData(), 100);
-                            } else {
-                                alert('Error: ' + (data.error || 'Unknown error'));
-                            }
-                        })
-                        .catch(error => {
-                            console.error('Error:', error);
-                            alert('Failed to delete user: ' + error.message);
-                        });
-                }
-            });
-        });
-    }
-
-    function editUser(userId) {
-        currentEditId = userId;
-        fetch('${pageContext.request.contextPath}/fixed-user-data')
-            .then(response => response.json())
-            .then(data => {
-                const user = data.users.find(u => u.id == userId);
-                if (user) {
-                    document.getElementById('modalTitle').textContent = 'Edit User';
-                    document.getElementById('fullName').value = user.fullName || '';
-                    document.getElementById('email').value = user.email || '';
-                    document.getElementById('username').value = user.username || '';
-                    document.getElementById('password').value = '';
-                    document.getElementById('role').value = user.role || 'passenger';
-                    
-                    // Show current password field only when editing self
-                    const currentUserId = getCurrentUserId();
-                    if (userId == currentUserId) {
-                        document.getElementById('currentPasswordGroup').style.display = 'block';
-                    } else {
-                        document.getElementById('currentPasswordGroup').style.display = 'none';
-                    }
-                    
-                    document.getElementById('userModal').classList.remove('hidden');
-                }
-            })
-            .catch(error => console.error('Error:', error));
-    }
-    
-    function getCurrentUserId() {
-        // Implement based on your session management
-        // Example: return the ID of the currently logged-in user
-        return 1; // Placeholder - replace with your actual implementation
-    }
-</script>
+        }
+    </script>
 </body>
 </html>

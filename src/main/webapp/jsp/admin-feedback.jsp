@@ -86,6 +86,48 @@
         .status-reviewed { background: #d4edda; color: #155724; }
         .status-resolved { background: #d1ecf1; color: #0c5460; }
         
+        .feedback-actions {
+            margin-top: 15px;
+            display: flex;
+            gap: 10px;
+        }
+        
+        .btn-respond, .btn-resolve {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        
+        .btn-respond {
+            background: #007bff;
+            color: white;
+        }
+        
+        .btn-respond:hover {
+            background: #0056b3;
+        }
+        
+        .btn-resolve {
+            background: #28a745;
+            color: white;
+        }
+        
+        .btn-resolve:hover {
+            background: #1e7e34;
+        }
+        
+        .admin-response {
+            background: #f8f9fa;
+            padding: 15px;
+            border-left: 4px solid #007bff;
+            margin-top: 15px;
+            border-radius: 4px;
+        }
+        
         .filter-bar {
             display: flex;
             gap: 10px;
@@ -215,6 +257,18 @@
                     '<p><strong>From:</strong> ' + (item.userName || 'Anonymous') + '</p>' +
                     bookingInfo +
                     '<p>' + item.feedbackText + '</p>' +
+                    (item.adminResponse ? 
+                        '<div class="admin-response"><strong>Admin Response:</strong> ' + item.adminResponse + 
+                        '<br><small>Responded on: ' + (item.responseDate ? new Date(item.responseDate).toLocaleDateString() : 'N/A') + '</small></div>' 
+                        : '') +
+                    '<div class="feedback-actions">' +
+                        '<button onclick="respondToFeedback(' + item.id + ')" class="btn-respond">' +
+                            '<i class="fas fa-reply"></i> Respond' +
+                        '</button>' +
+                        '<button onclick="markAsResolved(' + item.id + ')" class="btn-resolve">' +
+                            '<i class="fas fa-check"></i> Mark Resolved' +
+                        '</button>' +
+                    '</div>' +
                     '<div class="feedback-meta">' +
                         '<span>' + date + '</span>' +
                         '<span class="status-badge status-' + item.status + '">' + item.status + '</span>' +
@@ -224,6 +278,53 @@
         });
         
         feedbackGrid.innerHTML = html;
+    }
+    
+    function respondToFeedback(feedbackId) {
+        const response = prompt("Enter your response:");
+        if (response && response.trim()) {
+            fetch('${pageContext.request.contextPath}/respond-feedback', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+                body: 'action=respond&feedbackId=' + feedbackId + '&adminResponse=' + encodeURIComponent(response)
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert('Response sent successfully!');
+                    location.reload();
+                } else {
+                    alert('Failed to send response: ' + (data.message || 'Unknown error'));
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Failed to send response');
+            });
+        }
+    }
+    
+    function markAsResolved(feedbackId) {
+        if (confirm('Mark this feedback as resolved?')) {
+            fetch('${pageContext.request.contextPath}/respond-feedback', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+                body: 'action=resolve&feedbackId=' + feedbackId
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert('Feedback marked as resolved!');
+                    location.reload();
+                } else {
+                    alert('Failed to mark as resolved: ' + (data.message || 'Unknown error'));
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Failed to mark as resolved');
+            });
+        }
     }
 </script>
 </body>

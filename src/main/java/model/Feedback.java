@@ -12,6 +12,10 @@ public class Feedback {
     private String status;
     private Timestamp createdAt;
     private String userName;
+    private String adminResponse;
+    private Timestamp responseDate;
+    private int respondedBy;
+    private String respondedByName;
     
     // Constructors
     public Feedback() {}
@@ -51,4 +55,16 @@ public class Feedback {
     
     public String getUserName() { return userName; }
     public void setUserName(String userName) { this.userName = userName; }
+    
+    public String getAdminResponse() { return adminResponse; }
+    public void setAdminResponse(String adminResponse) { this.adminResponse = adminResponse; }
+    
+    public Timestamp getResponseDate() { return responseDate; }
+    public void setResponseDate(Timestamp responseDate) { this.responseDate = responseDate; }
+    
+    public int getRespondedBy() { return respondedBy; }
+    public void setRespondedBy(int respondedBy) { this.respondedBy = respondedBy; }
+    
+    public String getRespondedByName() { return respondedByName; }
+    public void setRespondedByName(String respondedByName) { this.respondedByName = respondedByName; }
 }

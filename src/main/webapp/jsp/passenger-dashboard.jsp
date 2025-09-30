@@ -31,6 +31,10 @@
             <div class="header">
                 <h1>Welcome Back!</h1>
                 <div class="user-info">
+                    <div class="notification-bell" onclick="toggleNotifications()">
+                        <i class="fas fa-bell"></i>
+                        <span class="notification-count" id="notificationCount" style="display: none;">0</span>
+                    </div>
                     <div class="avatar"><%= session.getAttribute("userFullName") != null ? session.getAttribute("userFullName").toString().charAt(0) : "P" %></div>
                     <span><%= session.getAttribute("userFullName") %></span>
                     <span class="role-badge passenger">Passenger</span>
@@ -175,6 +179,112 @@
         </div>
     </div>
     
+    <!-- Notification Panel -->
+    <div id="notificationPanel" class="notification-panel" style="display: none;">
+        <div class="notification-header">
+            <h3>Feedback Responses</h3>
+            <button onclick="closeNotifications()" class="close-btn">&times;</button>
+        </div>
+        <div id="notificationList" class="notification-list">
+            <div class="loading">Loading notifications...</div>
+        </div>
+    </div>
+    
+    <style>
+        .notification-bell {
+            position: relative;
+            cursor: pointer;
+            margin-right: 15px;
+            padding: 10px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.1);
+            transition: all 0.3s;
+        }
+        
+        .notification-bell:hover {
+            background: rgba(255,255,255,0.2);
+        }
+        
+        .notification-count {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: #ff4757;
+            color: white;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+        
+        .notification-panel {
+            position: fixed;
+            top: 80px;
+            right: 20px;
+            width: 400px;
+            max-height: 500px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            z-index: 1000;
+            overflow: hidden;
+        }
+        
+        .notification-header {
+            background: #667eea;
+            color: white;
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .close-btn {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 24px;
+            cursor: pointer;
+        }
+        
+        .notification-list {
+            max-height: 400px;
+            overflow-y: auto;
+            padding: 10px;
+        }
+        
+        .notification-item {
+            padding: 15px;
+            border-bottom: 1px solid #eee;
+            border-left: 4px solid #667eea;
+        }
+        
+        .notification-item:last-child {
+            border-bottom: none;
+        }
+        
+        .notification-title {
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        
+        .notification-response {
+            background: #f8f9fa;
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px 0;
+        }
+        
+        .notification-date {
+            font-size: 12px;
+            color: #666;
+        }
+    </style>
+    
     <script>
         // Load dashboard data
         document.addEventListener('DOMContentLoaded', function() {
@@ -199,6 +309,86 @@
                 document.getElementById('availableRoutes').textContent = '0';
                 document.getElementById('totalUsers').textContent = '0';
             });
+            
+            // Load notifications
+            loadNotifications();
+        });
+        
+        function loadNotifications() {
+            fetch('${pageContext.request.contextPath}/get-notifications')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success && data.notifications.length > 0) {
+                        document.getElementById('notificationCount').textContent = data.notifications.length;
+                        document.getElementById('notificationCount').style.display = 'flex';
+                    }
+                })
+                .catch(error => console.error('Error loading notifications:', error));
+        }
+        
+        function toggleNotifications() {
+            const panel = document.getElementById('notificationPanel');
+            if (panel.style.display === 'none') {
+                showNotifications();
+            } else {
+                closeNotifications();
+            }
+        }
+        
+        function showNotifications() {
+            const panel = document.getElementById('notificationPanel');
+            const list = document.getElementById('notificationList');
+            
+            panel.style.display = 'block';
+            list.innerHTML = '<div class="loading">Loading notifications...</div>';
+            
+            fetch('${pageContext.request.contextPath}/get-notifications')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        if (data.notifications.length === 0) {
+                            list.innerHTML = '<div style="text-align: center; padding: 20px; color: #666;">No new responses</div>';
+                        } else {
+                            let html = '';
+                            data.notifications.forEach(notification => {
+                                html += `
+                                    <div class="notification-item">
+                                        <div class="notification-title">Response to your ${notification.feedbackType} feedback</div>
+                                        <div class="notification-response">
+                                            <strong>Admin Response:</strong><br>
+                                            ${notification.adminResponse}
+                                        </div>
+                                        <div class="notification-date">
+                                            Responded by ` + (notification.respondedByName || 'Admin') + ` on 
+                                            ` + new Date(notification.responseDate).toLocaleDateString() + `
+                                        </div>
+                                    </div>
+                                `;
+                            });
+                            list.innerHTML = html;
+                        }
+                    } else {
+                        list.innerHTML = '<div style="text-align: center; padding: 20px; color: #dc3545;">Failed to load notifications</div>';
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    list.innerHTML = '<div style="text-align: center; padding: 20px; color: #dc3545;">Error loading notifications</div>';
+                });
+        }
+        
+        function closeNotifications() {
+            document.getElementById('notificationPanel').style.display = 'none';
+        }
+        
+        // Close notifications when clicking outside
+        document.addEventListener('click', function(event) {
+            const panel = document.getElementById('notificationPanel');
+            const bell = document.querySelector('.notification-bell');
+            
+            if (!panel.contains(event.target) && !bell.contains(event.target)) {
+                closeNotifications();
+            }
         });
     </script>
 </body>

@@ -3,10 +3,14 @@ class BookingManager {
     constructor() {
         this.passengers = 1;
         this.selectedSeats = [];
-        this.seatPrice = 500; // Base price per seat
-        this.totalSeats = 20;
+        this.baseFare = 1500; // Default LKR 1500
+        this.taxes = 0;
+        this.serviceFee = 50; // Fixed service fee
+        this.busType = 'Premium'; // Default bus type
+        this.busModel = 'Premium Express'; // Default bus model
         this.takenSeats = ['A2', 'B1', 'C3', 'D4']; // Mock taken seats
         
+        this.getBusDetails();
         this.init();
     }
     
@@ -17,8 +21,63 @@ class BookingManager {
         this.validateForm();
     }
     
+    getBusDetails() {
+        // Get fare from hidden element
+        const fareElement = document.getElementById('busFare');
+        const busTypeElement = document.getElementById('busType');
+        const busModelElement = document.getElementById('busModel');
+        
+        if (fareElement) {
+            const fareText = fareElement.textContent.replace(/[^0-9.]/g, '');
+            this.baseFare = parseFloat(fareText) || 1500;
+        }
+        
+        if (busTypeElement) {
+            this.busType = busTypeElement.textContent || 'Premium';
+        }
+        
+        if (busModelElement) {
+            this.busModel = busModelElement.textContent || 'Premium Express';
+        }
+        
+        // Adjust service fee based on bus type
+        this.serviceFee = this.getBusServiceFee();
+        
+        // Calculate taxes (18% GST)
+        this.taxes = Math.round(this.baseFare * 0.18);
+        
+        console.log('Bus Details:', {
+            type: this.busType,
+            model: this.busModel,
+            baseFare: this.baseFare,
+            taxes: this.taxes,
+            serviceFee: this.serviceFee
+        });
+    }
+    
+    getBusServiceFee() {
+        // Different service fees based on bus type
+        switch(this.busType.toLowerCase()) {
+            case 'luxury':
+                return 100; // Higher service fee for luxury
+            case 'premium':
+                return 75;  // Medium service fee for premium
+            case 'standard':
+                return 50;  // Standard service fee
+            case 'economy':
+                return 25;  // Lower service fee for economy
+            default:
+                return 50;  // Default service fee
+        }
+    }
+    
     generateSeats() {
         const seatsGrid = document.getElementById('seatsGrid');
+        if (!seatsGrid) {
+            console.error('Seats grid element not found');
+            return;
+        }
+        
         const rows = ['A', 'B', 'C', 'D', 'E'];
         const seatsPerRow = 4;
         
@@ -42,43 +101,65 @@ class BookingManager {
                 seatsGrid.appendChild(seat);
             }
         }
+        console.log('Generated', rows.length * seatsPerRow, 'seats');
     }
     
     bindEvents() {
         // Passenger counter
-        document.getElementById('decreaseBtn').addEventListener('click', () => {
-            if (this.passengers > 1) {
-                this.passengers--;
-                this.updatePassengerCount();
-            }
-        });
+        const decreaseBtn = document.getElementById('decreaseBtn');
+        const increaseBtn = document.getElementById('increaseBtn');
+        const contactInput = document.getElementById('contact');
+        const bookingForm = document.getElementById('bookingForm');
         
-        document.getElementById('increaseBtn').addEventListener('click', () => {
-            if (this.passengers < 6) {
-                this.passengers++;
-                this.updatePassengerCount();
-            }
-        });
+        if (decreaseBtn) {
+            decreaseBtn.addEventListener('click', (e) => {
+                e.preventDefault();
+                if (this.passengers > 1) {
+                    this.passengers--;
+                    this.updatePassengerCount();
+                }
+            });
+        }
+        
+        if (increaseBtn) {
+            increaseBtn.addEventListener('click', (e) => {
+                e.preventDefault();
+                if (this.passengers < 6) {
+                    this.passengers++;
+                    this.updatePassengerCount();
+                }
+            });
+        }
         
         // Contact validation
-        const contactInput = document.getElementById('contact');
-        contactInput.addEventListener('input', () => this.validateContact());
-        contactInput.addEventListener('blur', () => this.validateContact());
+        if (contactInput) {
+            contactInput.addEventListener('input', () => this.validateContact());
+            contactInput.addEventListener('blur', () => this.validateContact());
+        }
         
         // Form submission
-        document.getElementById('bookingForm').addEventListener('submit', (e) => {
-            e.preventDefault();
-            this.handleSubmit();
-        });
+        if (bookingForm) {
+            bookingForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                this.handleSubmit();
+            });
+        }
+        
+        console.log('Events bound successfully');
     }
     
     updatePassengerCount() {
-        document.getElementById('passengers').value = this.passengers;
-        document.getElementById('summaryPassengers').textContent = this.passengers;
+        const passengersInput = document.getElementById('passengers');
+        const summaryPassengers = document.getElementById('summaryPassengers');
+        const decreaseBtn = document.getElementById('decreaseBtn');
+        const increaseBtn = document.getElementById('increaseBtn');
+        
+        if (passengersInput) passengersInput.value = this.passengers;
+        if (summaryPassengers) summaryPassengers.textContent = this.passengers;
         
         // Update button states
-        document.getElementById('decreaseBtn').disabled = this.passengers <= 1;
-        document.getElementById('increaseBtn').disabled = this.passengers >= 6;
+        if (decreaseBtn) decreaseBtn.disabled = this.passengers <= 1;
+        if (increaseBtn) increaseBtn.disabled = this.passengers >= 6;
         
         // Clear excess selected seats
         if (this.selectedSeats.length > this.passengers) {
@@ -91,4 +172,247 @@ class BookingManager {
     }
     
     toggleSeat(seatNumber) {
-        const seatElement = document.querySelector(`[data-seat=\"${seatNumber}\"]`);\n        \n        if (seatElement.classList.contains('taken')) {\n            return;\n        }\n        \n        if (this.selectedSeats.includes(seatNumber)) {\n            // Deselect seat\n            this.selectedSeats = this.selectedSeats.filter(seat => seat !== seatNumber);\n            seatElement.classList.remove('selected');\n            seatElement.classList.add('available');\n        } else {\n            // Select seat (if under passenger limit)\n            if (this.selectedSeats.length < this.passengers) {\n                this.selectedSeats.push(seatNumber);\n                seatElement.classList.remove('available');\n                seatElement.classList.add('selected');\n            } else {\n                this.showMessage('Please select only ' + this.passengers + ' seat(s)', 'warning');\n            }\n        }\n        \n        this.updateSeatSummary();\n        this.updateSummary();\n        this.validateForm();\n    }\n    \n    updateSeatSummary() {\n        const seatNumbers = document.getElementById('seatNumbers');\n        const summarySeats = document.getElementById('summarySeats');\n        \n        if (this.selectedSeats.length > 0) {\n            const seatList = this.selectedSeats.sort().join(', ');\n            seatNumbers.value = seatList;\n            summarySeats.textContent = seatList;\n        } else {\n            seatNumbers.value = '';\n            summarySeats.textContent = 'Not selected';\n        }\n    }\n    \n    validateContact() {\n        const contactInput = document.getElementById('contact');\n        const feedback = document.getElementById('contactFeedback');\n        const phoneRegex = /^[+]?[0-9]{10,15}$/;\n        \n        const value = contactInput.value.trim();\n        \n        if (!value) {\n            feedback.textContent = '';\n            feedback.className = 'input-feedback';\n            return false;\n        }\n        \n        if (phoneRegex.test(value)) {\n            feedback.textContent = '✓ Valid phone number';\n            feedback.className = 'input-feedback success';\n            return true;\n        } else {\n            feedback.textContent = '✗ Please enter a valid phone number (10-15 digits)';\n            feedback.className = 'input-feedback error';\n            return false;\n        }\n    }\n    \n    updateSummary() {\n        const totalFare = this.selectedSeats.length * this.seatPrice;\n        document.getElementById('totalFare').textContent = `₹${totalFare.toLocaleString()}`;\n    }\n    \n    validateForm() {\n        const proceedBtn = document.getElementById('proceedBtn');\n        const isContactValid = this.validateContact();\n        const hasSeats = this.selectedSeats.length === this.passengers;\n        const hasContact = document.getElementById('contact').value.trim() !== '';\n        \n        const isValid = hasSeats && hasContact && isContactValid;\n        proceedBtn.disabled = !isValid;\n        \n        return isValid;\n    }\n    \n    showMessage(message, type = 'info') {\n        // Create toast notification\n        const toast = document.createElement('div');\n        toast.className = `toast toast-${type}`;\n        toast.textContent = message;\n        \n        // Style the toast\n        Object.assign(toast.style, {\n            position: 'fixed',\n            top: '20px',\n            right: '20px',\n            padding: '12px 24px',\n            borderRadius: '8px',\n            color: 'white',\n            fontWeight: '500',\n            zIndex: '1000',\n            transform: 'translateX(100%)',\n            transition: 'transform 0.3s ease'\n        });\n        \n        // Set background color based on type\n        const colors = {\n            success: '#10b981',\n            error: '#ef4444',\n            warning: '#f59e0b',\n            info: '#3b82f6'\n        };\n        toast.style.backgroundColor = colors[type] || colors.info;\n        \n        document.body.appendChild(toast);\n        \n        // Animate in\n        setTimeout(() => {\n            toast.style.transform = 'translateX(0)';\n        }, 100);\n        \n        // Remove after 3 seconds\n        setTimeout(() => {\n            toast.style.transform = 'translateX(100%)';\n            setTimeout(() => {\n                if (toast.parentNode) {\n                    toast.parentNode.removeChild(toast);\n                }\n            }, 300);\n        }, 3000);\n    }\n    \n    async handleSubmit() {\n        if (!this.validateForm()) {\n            this.showMessage('Please complete all required fields', 'error');\n            return;\n        }\n        \n        const proceedBtn = document.getElementById('proceedBtn');\n        const btnText = proceedBtn.querySelector('.btn-text');\n        const btnLoader = proceedBtn.querySelector('.btn-loader');\n        \n        // Show loading state\n        proceedBtn.classList.add('loading');\n        proceedBtn.disabled = true;\n        \n        try {\n            // Simulate API call\n            await new Promise(resolve => setTimeout(resolve, 2000));\n            \n            // Show success message\n            this.showMessage('Booking confirmed! Redirecting to payment...', 'success');\n            \n            // Redirect after a short delay\n            setTimeout(() => {\n                // In a real app, this would redirect to payment gateway\n                window.location.href = '/payment-gateway';\n            }, 1500);\n            \n        } catch (error) {\n            this.showMessage('Booking failed. Please try again.', 'error');\n            \n            // Reset button state\n            proceedBtn.classList.remove('loading');\n            proceedBtn.disabled = false;\n        }\n    }\n}\n\n// Initialize booking manager when DOM is loaded\ndocument.addEventListener('DOMContentLoaded', () => {\n    new BookingManager();\n});"
+        const seatElement = document.querySelector(`[data-seat="${seatNumber}"]`);
+        
+        if (!seatElement) {
+            console.error('Seat element not found:', seatNumber);
+            return;
+        }
+        
+        if (seatElement.classList.contains('taken')) {
+            return;
+        }
+        
+        if (this.selectedSeats.includes(seatNumber)) {
+            // Deselect seat
+            this.selectedSeats = this.selectedSeats.filter(seat => seat !== seatNumber);
+            seatElement.classList.remove('selected');
+            seatElement.classList.add('available');
+        } else {
+            // Select seat (if under passenger limit)
+            if (this.selectedSeats.length < this.passengers) {
+                this.selectedSeats.push(seatNumber);
+                seatElement.classList.remove('available');
+                seatElement.classList.add('selected');
+            } else {
+                alert('Please select only ' + this.passengers + ' seat(s)');
+            }
+        }
+        
+        this.updateSeatSummary();
+        this.updateSummary();
+        this.validateForm();
+        console.log('Selected seats:', this.selectedSeats);
+    }
+    
+    updateSeatSummary() {
+        const seatNumbers = document.getElementById('seatNumbers');
+        const summarySeats = document.getElementById('summarySeats');
+        
+        if (this.selectedSeats.length > 0) {
+            const seatList = this.selectedSeats.sort().join(', ');
+            if (seatNumbers) seatNumbers.value = seatList;
+            if (summarySeats) summarySeats.textContent = seatList;
+        } else {
+            if (seatNumbers) seatNumbers.value = '';
+            if (summarySeats) summarySeats.textContent = 'Not selected';
+        }
+    }
+    
+    validateContact() {
+        const contactInput = document.getElementById('contact');
+        const feedback = document.getElementById('contactFeedback');
+        const phoneRegex = /^[+]?[0-9]{10,15}$/;
+        
+        if (!contactInput) return false;
+        
+        const value = contactInput.value.trim();
+        
+        if (!value) {
+            if (feedback) {
+                feedback.textContent = '';
+                feedback.className = 'input-feedback';
+            }
+            return false;
+        }
+        
+        if (phoneRegex.test(value)) {
+            if (feedback) {
+                feedback.textContent = '✓ Valid phone number';
+                feedback.className = 'input-feedback success';
+            }
+            return true;
+        } else {
+            if (feedback) {
+                feedback.textContent = '✗ Please enter a valid phone number (10-15 digits)';
+                feedback.className = 'input-feedback error';
+            }
+            return false;
+        }
+    }
+    
+    updateSummary() {
+        const selectedSeatsCount = this.selectedSeats.length;
+        
+        // Calculate breakdown
+        const subtotal = selectedSeatsCount * this.baseFare;
+        const totalTaxes = selectedSeatsCount * this.taxes;
+        const totalServiceFee = selectedSeatsCount > 0 ? this.serviceFee : 0;
+        const grandTotal = subtotal + totalTaxes + totalServiceFee;
+        
+        // Update main total
+        const totalFareElement = document.getElementById('totalFare');
+        if (totalFareElement) {
+            totalFareElement.textContent = `LKR ${grandTotal.toLocaleString()}`;
+        }
+        
+        // Create fare breakdown if seats are selected
+        if (selectedSeatsCount > 0) {
+            this.createFareBreakdown(selectedSeatsCount, subtotal, totalTaxes, totalServiceFee, grandTotal);
+        } else {
+            this.removeFareBreakdown();
+        }
+    }
+    
+    createFareBreakdown(seatsCount, subtotal, taxes, serviceFee, total) {
+        let breakdownSection = document.getElementById('fareBreakdown');
+        
+        // Create breakdown section if it doesn't exist
+        if (!breakdownSection) {
+            breakdownSection = document.createElement('div');
+            breakdownSection.id = 'fareBreakdown';
+            breakdownSection.className = 'form-section';
+            breakdownSection.style.cssText = `
+                background: rgba(255, 255, 255, 0.95);
+                backdrop-filter: blur(20px);
+                border-radius: 16px;
+                padding: 2rem;
+                margin: 2rem 0;
+                border: 1px solid rgba(255, 255, 255, 0.2);
+                box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+                animation: slideUp 0.6s ease-out;
+            `;
+            
+            // Insert before the submit button
+            const proceedBtn = document.getElementById('proceedBtn');
+            if (proceedBtn) {
+                proceedBtn.parentNode.insertBefore(breakdownSection, proceedBtn);
+            }
+        }
+        
+        // Update breakdown content
+        breakdownSection.innerHTML = `
+            <h3 style="display: flex; align-items: center; gap: 0.75rem; font-size: 1.25rem; font-weight: 600; color: #1f2937; margin-bottom: 1.5rem;">
+                <i class="fas fa-calculator"></i> Fare Breakdown
+            </h3>
+            <div style="background: #f9fafb; padding: 1.5rem; border-radius: 12px; margin-bottom: 1rem;">
+                <div style="display: flex; justify-content: space-between; margin-bottom: 0.75rem; color: #374151;">
+                    <span>${this.busType} Bus (${seatsCount} × LKR ${this.baseFare.toLocaleString()}):</span>
+                    <span style="font-weight: 600;">LKR ${subtotal.toLocaleString()}</span>
+                </div>
+                <div style="display: flex; justify-content: space-between; margin-bottom: 0.75rem; color: #374151;">
+                    <span>Taxes (18% GST):</span>
+                    <span style="font-weight: 600;">LKR ${taxes.toLocaleString()}</span>
+                </div>
+                <div style="display: flex; justify-content: space-between; margin-bottom: 0.75rem; color: #374151;">
+                    <span>Service Fee:</span>
+                    <span style="font-weight: 600;">LKR ${serviceFee.toLocaleString()}</span>
+                </div>
+                <hr style="border: none; height: 1px; background: #d1d5db; margin: 1rem 0;">
+                <div style="display: flex; justify-content: space-between; font-size: 1.125rem; font-weight: 700; color: #4f46e5;">
+                    <span>Grand Total:</span>
+                    <span>LKR ${total.toLocaleString()}</span>
+                </div>
+            </div>
+            <div style="font-size: 0.875rem; color: #6b7280; line-height: 1.5;">
+                <strong>Bus Type:</strong> ${this.busType} ${this.busModel}<br>
+                <strong>Calculation:</strong> Base Fare + Taxes (18%) + Service Fee
+            </div>
+        `;
+    }
+    
+    removeFareBreakdown() {
+        const breakdownSection = document.getElementById('fareBreakdown');
+        if (breakdownSection) {
+            breakdownSection.remove();
+        }
+    }
+    
+    validateForm() {
+        const proceedBtn = document.getElementById('proceedBtn');
+        const contactInput = document.getElementById('contact');
+        
+        if (!proceedBtn || !contactInput) return false;
+        
+        const isContactValid = this.validateContact();
+        const hasSeats = this.selectedSeats.length === this.passengers;
+        const hasContact = contactInput.value.trim() !== '';
+        
+        const isValid = hasSeats && hasContact && isContactValid;
+        proceedBtn.disabled = !isValid;
+        
+        // Update button text
+        const btnText = proceedBtn.querySelector('.btn-text');
+        if (btnText) {
+            if (hasSeats && this.baseFare > 0) {
+                const selectedSeatsCount = this.selectedSeats.length;
+                const grandTotal = (selectedSeatsCount * this.baseFare) + (selectedSeatsCount * this.taxes) + (selectedSeatsCount > 0 ? this.serviceFee : 0);
+                btnText.innerHTML = `<i class="fas fa-credit-card"></i> Pay LKR ${grandTotal.toLocaleString()}`;
+            } else {
+                btnText.innerHTML = '<i class="fas fa-check-circle"></i> Select Seats to Continue';
+            }
+        }
+        
+        return isValid;
+    }
+    
+    async handleSubmit() {
+        console.log('Form submitted');
+        
+        if (!this.validateForm()) {
+            alert('Please complete all required fields');
+            return;
+        }
+        
+        const proceedBtn = document.getElementById('proceedBtn');
+        const btnText = proceedBtn.querySelector('.btn-text');
+        
+        // Show loading state
+        proceedBtn.disabled = true;
+        if (btnText) {
+            btnText.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processing Payment...';
+        }
+        
+        try {
+            // Simulate processing
+            await new Promise(resolve => setTimeout(resolve, 2000));
+            
+            // Show success and submit form
+            if (btnText) {
+                btnText.innerHTML = '<i class="fas fa-check"></i> Booking Confirmed!';
+            }
+            
+            // Submit the form normally after a short delay
+            setTimeout(() => {
+                const form = document.getElementById('bookingForm');
+                // Remove event listener and submit
+                form.removeEventListener('submit', this.handleSubmit);
+                form.submit();
+            }, 1000);
+            
+        } catch (error) {
+            console.error('Booking error:', error);
+            alert('Booking failed. Please try again.');
+            
+            // Reset button
+            proceedBtn.disabled = false;
+            this.validateForm();
+        }
+    }
+}
+
+// Initialize when DOM is loaded
+document.addEventListener('DOMContentLoaded', () => {
+    console.log('DOM loaded, initializing BookingManager');
+    new BookingManager();
+});

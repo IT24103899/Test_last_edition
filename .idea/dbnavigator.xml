@@ -41,7 +41,17 @@ INSERT INTO bus_management.buses (bus_id, model, capacity, status, route, last_m
 ('SL-008', 'Volvo B11R', 55, 'available', 'Colombo - Trincomalee', '2024-03-05', '2024-09-05'),
 ('SL-009', 'Tata Starbus Ultra', 42, 'inactive', 'Kandy - Badulla', '2023-12-20', '2024-06-20'),
 ('SL-010', 'Scania Touring', 49, 'available', 'Colombo - Anuradhapura', '2024-01-30', '2024-07-30');
-select * from buses]]></console>
+
+
+select * from schedules
+-- Add sample schedule records using your existing buses
+INSERT INTO bus_management.schedules (route, departure_time, arrival_time, bus_id, frequency) VALUES 
+('Colombo - Kandy', '08:00:00', '18:00:00', 'SL-001', 'Daily'),
+('Colombo - Galle', '09:30:00', '12:30:00', 'SL-002', 'Daily'),
+('Colombo - Jaffna', '20:00:00', '06:00:00', 'SL-006', 'Daily'),
+('Colombo - Trincomalee', '21:30:00', '07:30:00', 'SL-008', 'Weekdays'),
+('Colombo - Anuradhapura', '07:00:00', '12:00:00', 'SL-010', 'Daily');
+select * from feedback]]></console>
     </connection>
   </component>
   <component name="DBNavigator.Project.DatabaseEditorStateManager">
@@ -69,6 +79,7 @@ select * from buses]]></console>
   </component>
   <component name="DBNavigator.Project.FileConnectionMappingManager">
     <mapping file-url="file://$PROJECT_DIR$/check_table_structure.sql" connection-id="45c6d0c5-ff3f-4df2-b86e-c085e28fe464" session-id="MAIN" current-schema="bus_management" />
+    <mapping file-url="file://$PROJECT_DIR$/create_feedback_tables.sql" connection-id="45c6d0c5-ff3f-4df2-b86e-c085e28fe464" session-id="MAIN" current-schema="bus_management" />
   </component>
   <component name="DBNavigator.Project.MethodExecutionManager">
     <method-browser />

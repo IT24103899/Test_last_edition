@@ -3,11 +3,32 @@
     String busId = request.getParameter("busId");
     String route = request.getParameter("route");
     String date = request.getParameter("date");
+    String busType = request.getParameter("busType");
     
     // Provide fallback values if parameters are null
     if (busId == null) busId = "BUS001";
-    if (route == null) route = "Delhi - Mumbai";
+    if (route == null) route = "Colombo - Kandy";
     if (date == null) date = "2024-01-15";
+    if (busType == null) busType = "Premium";
+    
+    // Determine bus type and fare based on bus model/type
+    String busModel = "Premium Express";
+    int baseFare = 1500; // Default
+    
+    // Bus type pricing logic
+    if (busType.toLowerCase().contains("premium") || busId.contains("SL-006") || busId.contains("SL-008")) {
+        busModel = "Premium Express";
+        baseFare = 1750; // Premium buses
+    } else if (busType.toLowerCase().contains("luxury") || busId.contains("SL-010")) {
+        busModel = "Luxury Coach";
+        baseFare = 2000; // Luxury buses
+    } else if (busType.toLowerCase().contains("standard") || busId.contains("SL-001") || busId.contains("SL-002")) {
+        busModel = "Standard Express";
+        baseFare = 1200; // Standard buses
+    } else if (busType.toLowerCase().contains("economy") || busId.contains("SL-009")) {
+        busModel = "Economy Bus";
+        baseFare = 800; // Economy buses
+    }
 %>
 <!DOCTYPE html>
 <html lang="en">
@@ -38,7 +59,10 @@
                     <i class="fas fa-bus"></i>
                 </div>
                 <div class="bus-details">
-                    <h2 class="bus-name">Premium Express <%= busId %></h2>
+                    <h2 class="bus-name"><%= busModel %> <%= busId %></h2>
+                    <div class="bus-type-badge" style="display: inline-block; background: linear-gradient(135deg, #4f46e5, #7c3aed); color: white; padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; margin-bottom: 10px;">
+                        <%= busType.toUpperCase() %> - LKR <%= baseFare %>/seat
+                    </div>
                     <div class="route-info">
                         <div class="route-item">
                             <i class="fas fa-map-marker-alt departure"></i>
@@ -71,6 +95,8 @@
                 <input type="hidden" name="busId" value="<%= busId %>">
                 <input type="hidden" name="route" value="<%= route %>">
                 <input type="hidden" name="date" value="<%= date %>">
+                <input type="hidden" name="busType" value="<%= busType %>">
+                <input type="hidden" name="baseFare" value="<%= baseFare %>">
                 
                 <!-- Passenger Selection -->
                 <div class="form-section">
@@ -129,7 +155,7 @@
                     <div class="summary-content">
                         <div class="summary-row">
                             <span>Bus:</span>
-                            <span id="summaryBus">Premium Express <%= busId %></span>
+                            <span id="summaryBus"><%= busModel %> <%= busId %></span>
                         </div>
                         <div class="summary-row">
                             <span>Route:</span>
@@ -165,167 +191,12 @@
         </div>
     </div>
 
-    <script>
-        // Simple inline booking functionality
-        document.addEventListener('DOMContentLoaded', function() {
-            let passengers = 1;
-            let selectedSeats = [];
-            const seatPrice = 1500; // LKR 1500 per seat
-            const takenSeats = ['A2', 'B1', 'C3', 'D4'];
-            
-            // Generate seats
-            function generateSeats() {
-                const seatsGrid = document.getElementById('seatsGrid');
-                const rows = ['A', 'B', 'C', 'D', 'E'];
-                const seatsPerRow = 4;
-                
-                seatsGrid.innerHTML = '';
-                
-                for (let row of rows) {
-                    for (let i = 1; i <= seatsPerRow; i++) {
-                        const seatNumber = row + i;
-                        const seat = document.createElement('div');
-                        seat.className = 'seat';
-                        seat.dataset.seat = seatNumber;
-                        seat.textContent = seatNumber;
-                        
-                        if (takenSeats.includes(seatNumber)) {
-                            seat.classList.add('taken');
-                        } else {
-                            seat.classList.add('available');
-                            seat.addEventListener('click', () => toggleSeat(seatNumber));
-                        }
-                        
-                        seatsGrid.appendChild(seat);
-                    }
-                }
-            }
-            
-            // Toggle seat selection
-            function toggleSeat(seatNumber) {
-                const seatElement = document.querySelector('[data-seat="' + seatNumber + '"]');
-                
-                if (seatElement.classList.contains('taken')) {
-                    return;
-                }
-                
-                if (selectedSeats.includes(seatNumber)) {
-                    selectedSeats = selectedSeats.filter(seat => seat !== seatNumber);
-                    seatElement.classList.remove('selected');
-                    seatElement.classList.add('available');
-                } else {
-                    if (selectedSeats.length < passengers) {
-                        selectedSeats.push(seatNumber);
-                        seatElement.classList.remove('available');
-                        seatElement.classList.add('selected');
-                    } else {
-                        alert('Please select only ' + passengers + ' seat(s)');
-                    }
-                }
-                
-                updateSeatSummary();
-                updateSummary();
-                validateForm();
-            }
-            
-            // Update seat summary
-            function updateSeatSummary() {
-                const seatNumbers = document.getElementById('seatNumbers');
-                const summarySeats = document.getElementById('summarySeats');
-                
-                if (selectedSeats.length > 0) {
-                    const seatList = selectedSeats.sort().join(', ');
-                    seatNumbers.value = seatList;
-                    summarySeats.textContent = seatList;
-                } else {
-                    seatNumbers.value = '';
-                    summarySeats.textContent = 'Not selected';
-                }
-            }
-            
-            // Update summary
-            function updateSummary() {
-                const totalFare = selectedSeats.length * seatPrice;
-                document.getElementById('totalFare').textContent = 'LKR ' + totalFare.toLocaleString();
-            }
-            
-            // Validate form
-            function validateForm() {
-                const proceedBtn = document.getElementById('proceedBtn');
-                const hasSeats = selectedSeats.length === passengers;
-                const hasContact = document.getElementById('contact').value.trim() !== '';
-                
-                proceedBtn.disabled = !(hasSeats && hasContact);
-            }
-            
-            // Passenger counter
-            document.getElementById('decreaseBtn').addEventListener('click', function() {
-                if (passengers > 1) {
-                    passengers--;
-                    document.getElementById('passengers').value = passengers;
-                    document.getElementById('summaryPassengers').textContent = passengers;
-                    
-                    // Clear excess seats
-                    if (selectedSeats.length > passengers) {
-                        const excessSeats = selectedSeats.slice(passengers);
-                        excessSeats.forEach(seat => toggleSeat(seat));
-                    }
-                    
-                    updateSummary();
-                    validateForm();
-                }
-            });
-            
-            document.getElementById('increaseBtn').addEventListener('click', function() {
-                if (passengers < 6) {
-                    passengers++;
-                    document.getElementById('passengers').value = passengers;
-                    document.getElementById('summaryPassengers').textContent = passengers;
-                    updateSummary();
-                    validateForm();
-                }
-            });
-            
-            // Contact validation
-            document.getElementById('contact').addEventListener('input', function() {
-                validateForm();
-            });
-            
-            // Form submission
-            document.getElementById('bookingForm').addEventListener('submit', function(e) {
-                e.preventDefault();
-                
-                const proceedBtn = document.getElementById('proceedBtn');
-                const btnText = document.getElementById('btnText');
-                
-                // Validate form
-                if (selectedSeats.length !== passengers) {
-                    alert('Please select ' + passengers + ' seat(s)');
-                    return false;
-                }
-                
-                if (!document.getElementById('contact').value.trim()) {
-                    alert('Please enter your contact number');
-                    return false;
-                }
-                
-                // Show loading state
-                btnText.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Confirming Booking...';
-                proceedBtn.disabled = true;
-                
-                // Submit form after short delay
-                setTimeout(() => {
-                    this.submit();
-                }, 1000);
-                
-                return false;
-            });
-            
-            // Initialize
-            generateSeats();
-            updateSummary();
-            validateForm();
-        });
-    </script>
+    <!-- Add fare and bus type elements for JavaScript to read -->
+    <div id="busFare" style="display: none;"><%= baseFare %></div>
+    <div id="busType" style="display: none;"><%= busType %></div>
+    <div id="busModel" style="display: none;"><%= busModel %></div>
+    
+    <!-- Link to external booking.js file -->
+    <script src="${pageContext.request.contextPath}/js/booking.js"></script>
 </body>
 </html>

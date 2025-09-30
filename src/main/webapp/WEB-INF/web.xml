@@ -24,48 +24,8 @@
     <servlet-class>servlet.BusDataServlet</servlet-class>
   </servlet>
   <servlet>
-    <servlet-name>AddUserServlet</servlet-name>
-    <servlet-class>servlet.AddUserServlet</servlet-class>
-  </servlet>
-  <servlet>
-    <servlet-name>UserDataServlet</servlet-name>
-    <servlet-class>servlet.UserDataServlet</servlet-class>
-  </servlet>
-  <servlet>
-    <servlet-name>UserServlet</servlet-name>
-    <servlet-class>servlet.UserServlet</servlet-class>
-  </servlet>
-  <servlet>
-    <servlet-name>DatabaseTestServlet</servlet-name>
-    <servlet-class>servlet.DatabaseTestServlet</servlet-class>
-  </servlet>
-  <servlet>
-    <servlet-name>DebugDataServlet</servlet-name>
-    <servlet-class>servlet.DebugDataServlet</servlet-class>
-  </servlet>
-  <servlet>
-    <servlet-name>DeleteUserServlet</servlet-name>
-    <servlet-class>servlet.DeleteUserServlet</servlet-class>
-  </servlet>
-  <servlet>
-    <servlet-name>TestAddUserServlet</servlet-name>
-    <servlet-class>servlet.TestAddUserServlet</servlet-class>
-  </servlet>
-  <servlet>
-    <servlet-name>FixedAddUserServlet</servlet-name>
-    <servlet-class>servlet.FixedAddUserServlet</servlet-class>
-  </servlet>
-  <servlet>
-    <servlet-name>FixedUserDataServlet</servlet-name>
-    <servlet-class>servlet.FixedUserDataServlet</servlet-class>
-  </servlet>
-  <servlet>
-    <servlet-name>UpdateUserServlet</servlet-name>
-    <servlet-class>servlet.UpdateUserServlet</servlet-class>
-  </servlet>
-  <servlet>
-    <servlet-name>SingleUserServlet</servlet-name>
-    <servlet-class>servlet.SingleUserServlet</servlet-class>
+    <servlet-name>UserManagementServlet</servlet-name>
+    <servlet-class>servlet.UserManagementServlet</servlet-class>
   </servlet>
   <servlet>
     <servlet-name>BusSearchServlet</servlet-name>
@@ -95,10 +55,7 @@
     <servlet-name>LogoutServlet</servlet-name>
     <servlet-class>servlet.LogoutServlet</servlet-class>
   </servlet>
-  <servlet>
-    <servlet-name>DashboardStatsServlet</servlet-name>
-    <servlet-class>servlet.DashboardStatsServlet</servlet-class>
-  </servlet>
+
   <servlet>
     <servlet-name>RegisterServlet</servlet-name>
     <servlet-class>servlet.RegisterServlet</servlet-class>
@@ -143,6 +100,27 @@
     <servlet-name>DeleteBusServlet</servlet-name>
     <servlet-class>servlet.DeleteBusServlet</servlet-class>
   </servlet>
+  <servlet>
+    <servlet-name>TestUserConnectionServlet</servlet-name>
+    <servlet-class>servlet.TestUserConnectionServlet</servlet-class>
+  </servlet>
+  <servlet>
+    <servlet-name>SimpleUserDataServlet</servlet-name>
+    <servlet-class>servlet.SimpleUserDataServlet</servlet-class>
+  </servlet>
+  <servlet>
+    <servlet-name>FixedUserListServlet</servlet-name>
+    <servlet-class>servlet.FixedUserListServlet</servlet-class>
+  </servlet>
+  <servlet>
+    <servlet-name>TestUpdateServlet</servlet-name>
+    <servlet-class>servlet.TestUpdateServlet</servlet-class>
+  </servlet>
+  <servlet>
+    <servlet-name>ScheduleManagementServlet</servlet-name>
+    <servlet-class>servlet.ScheduleManagementServlet</servlet-class>
+  </servlet>
+
   <servlet-mapping>
     <servlet-name>LoginServlet</servlet-name>
     <url-pattern>/loginServlet</url-pattern>
@@ -164,48 +142,8 @@
     <url-pattern>/bus-data</url-pattern>
   </servlet-mapping>
   <servlet-mapping>
-    <servlet-name>AddUserServlet</servlet-name>
-    <url-pattern>/add-user</url-pattern>
-  </servlet-mapping>
-  <servlet-mapping>
-    <servlet-name>UserDataServlet</servlet-name>
-    <url-pattern>/user-data</url-pattern>
-  </servlet-mapping>
-  <servlet-mapping>
-    <servlet-name>UserServlet</servlet-name>
-    <url-pattern>/User</url-pattern>
-  </servlet-mapping>
-  <servlet-mapping>
-    <servlet-name>DatabaseTestServlet</servlet-name>
-    <url-pattern>/test-db</url-pattern>
-  </servlet-mapping>
-  <servlet-mapping>
-    <servlet-name>DebugDataServlet</servlet-name>
-    <url-pattern>/debug-data</url-pattern>
-  </servlet-mapping>
-  <servlet-mapping>
-    <servlet-name>DeleteUserServlet</servlet-name>
-    <url-pattern>/delete-user</url-pattern>
-  </servlet-mapping>
-  <servlet-mapping>
-    <servlet-name>TestAddUserServlet</servlet-name>
-    <url-pattern>/test-add-user</url-pattern>
-  </servlet-mapping>
-  <servlet-mapping>
-    <servlet-name>FixedAddUserServlet</servlet-name>
-    <url-pattern>/fixed-add-user</url-pattern>
-  </servlet-mapping>
-  <servlet-mapping>
-    <servlet-name>FixedUserDataServlet</servlet-name>
-    <url-pattern>/fixed-user-data</url-pattern>
-  </servlet-mapping>
-  <servlet-mapping>
-    <servlet-name>UpdateUserServlet</servlet-name>
-    <url-pattern>/update-user</url-pattern>
-  </servlet-mapping>
-  <servlet-mapping>
-    <servlet-name>SingleUserServlet</servlet-name>
-    <url-pattern>/api/user</url-pattern>
+    <servlet-name>UserManagementServlet</servlet-name>
+    <url-pattern>/users</url-pattern>
   </servlet-mapping>
   <servlet-mapping>
     <servlet-name>BusSearchServlet</servlet-name>
@@ -235,10 +173,7 @@
     <servlet-name>LogoutServlet</servlet-name>
     <url-pattern>/logout</url-pattern>
   </servlet-mapping>
-  <servlet-mapping>
-    <servlet-name>DashboardStatsServlet</servlet-name>
-    <url-pattern>/dashboard-stats</url-pattern>
-  </servlet-mapping>
+
   <servlet-mapping>
     <servlet-name>RegisterServlet</servlet-name>
     <url-pattern>/registerServlet</url-pattern>
@@ -283,6 +218,27 @@
     <servlet-name>DeleteBusServlet</servlet-name>
     <url-pattern>/delete-bus</url-pattern>
   </servlet-mapping>
+  <servlet-mapping>
+    <servlet-name>TestUserConnectionServlet</servlet-name>
+    <url-pattern>/test-users</url-pattern>
+  </servlet-mapping>
+  <servlet-mapping>
+    <servlet-name>SimpleUserDataServlet</servlet-name>
+    <url-pattern>/simple-user-data</url-pattern>
+  </servlet-mapping>
+  <servlet-mapping>
+    <servlet-name>FixedUserListServlet</servlet-name>
+    <url-pattern>/fixed-users</url-pattern>
+  </servlet-mapping>
+  <servlet-mapping>
+    <servlet-name>TestUpdateServlet</servlet-name>
+    <url-pattern>/test-update</url-pattern>
+  </servlet-mapping>
+  <servlet-mapping>
+    <servlet-name>ScheduleManagementServlet</servlet-name>
+    <url-pattern>/schedule-management</url-pattern>
+  </servlet-mapping>
+
   <session-config>
     <session-timeout>30</session-timeout>
   </session-config>

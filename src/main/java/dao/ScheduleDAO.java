@@ -12,13 +12,12 @@ public class ScheduleDAO {
         List<Schedule> schedules = new ArrayList<>();
         String sql = "SELECT * FROM bus_management.schedules ORDER BY departure_time";
         
-        System.out.println("🔍 ScheduleDAO: Executing query: " + sql);
+        System.out.println("ScheduleDAO: Executing query");
         
         try (Connection conn = DatabaseConnection.getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql);
              ResultSet rs = stmt.executeQuery()) {
 
-            int count = 0;
             while (rs.next()) {
                 Schedule schedule = new Schedule();
                 schedule.setId(rs.getInt("id"));
@@ -29,14 +28,11 @@ public class ScheduleDAO {
                 schedule.setFrequency(rs.getString("frequency"));
                 schedule.setCreatedAt(rs.getTimestamp("created_at"));
                 schedules.add(schedule);
-                count++;
-                System.out.println("📋 Schedule loaded: ID=" + schedule.getId() + ", Route=" + schedule.getRoute() + ", Bus=" + schedule.getBusId() + ", Departure=" + schedule.getDepartureTime() + ", Arrival=" + schedule.getArrivalTime() + ", Frequency=" + schedule.getFrequency());
-                System.out.println("   Raw DB values: id=" + rs.getInt("id") + ", route=" + rs.getString("route") + ", bus_id=" + rs.getString("bus_id") + ", departure=" + rs.getTime("departure_time") + ", arrival=" + rs.getTime("arrival_time"));
             }
-            System.out.println("✅ Total schedules loaded: " + count);
+            
+            System.out.println("ScheduleDAO: Loaded " + schedules.size() + " schedules");
         } catch (Exception e) {
-            System.err.println("❌ Error in getAllSchedules: " + e.getMessage());
-            e.printStackTrace();
+            System.err.println("ScheduleDAO error: " + e.getMessage());
             throw e;
         }
         return schedules;

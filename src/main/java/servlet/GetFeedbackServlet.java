@@ -14,7 +14,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-@WebServlet("/get-feedback")
 public class GetFeedbackServlet extends HttpServlet {
     private FeedbackDAO feedbackDAO = new FeedbackDAO();
     private Gson gson = new Gson();
@@ -29,16 +28,23 @@ public class GetFeedbackServlet extends HttpServlet {
         Map<String, Object> result = new HashMap<>();
         
         try {
+            System.out.println("GetFeedbackServlet: Starting to load feedback...");
             List<Feedback> feedbackList = feedbackDAO.getAllFeedback();
+            System.out.println("GetFeedbackServlet: Loaded " + feedbackList.size() + " feedback items");
+            
             result.put("success", true);
             result.put("feedback", feedbackList);
+            result.put("count", feedbackList.size());
             
         } catch (Exception e) {
+            System.err.println("GetFeedbackServlet Error: " + e.getMessage());
+            e.printStackTrace();
             result.put("success", false);
             result.put("message", "Error loading feedback: " + e.getMessage());
-            e.printStackTrace();
         }
         
-        response.getWriter().write(gson.toJson(result));
+        String jsonResponse = gson.toJson(result);
+        System.out.println("GetFeedbackServlet: Sending response: " + jsonResponse);
+        response.getWriter().write(jsonResponse);
     }
 }

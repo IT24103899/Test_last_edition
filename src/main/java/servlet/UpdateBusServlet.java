@@ -42,7 +42,10 @@ public class UpdateBusServlet extends HttpServlet {
                 
                 System.out.println("Updating bus - ID: " + busId + ", Number: " + busNumber + ", Model: " + model);
                 
-                if (busNumber != null) bus.setBusId(busNumber);
+                if (busNumber != null) {
+                    bus.setBusId(busNumber);
+                    bus.setBusNumber(busNumber);
+                }
                 if (model != null) bus.setModel(model);
                 if (capacityStr != null && !capacityStr.trim().isEmpty()) {
                     bus.setCapacity(Integer.parseInt(capacityStr));

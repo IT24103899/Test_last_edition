@@ -55,7 +55,6 @@
     <servlet-name>LogoutServlet</servlet-name>
     <servlet-class>servlet.LogoutServlet</servlet-class>
   </servlet>
-
   <servlet>
     <servlet-name>RegisterServlet</servlet-name>
     <servlet-class>servlet.RegisterServlet</servlet-class>
@@ -120,6 +119,34 @@
     <servlet-name>ScheduleManagementServlet</servlet-name>
     <servlet-class>servlet.ScheduleManagementServlet</servlet-class>
   </servlet>
+  <servlet>
+    <servlet-name>UpdateUserServlet</servlet-name>
+    <servlet-class>servlet.UpdateUserServlet</servlet-class>
+  </servlet>
+  <servlet>
+    <servlet-name>DeleteUserServlet</servlet-name>
+    <servlet-class>servlet.DeleteUserServlet</servlet-class>
+  </servlet>
+  <servlet>
+    <servlet-name>AddUserServlet</servlet-name>
+    <servlet-class>servlet.AddUserServlet</servlet-class>
+  </servlet>
+  <servlet>
+    <servlet-name>GetFeedbackServlet</servlet-name>
+    <servlet-class>servlet.GetFeedbackServlet</servlet-class>
+  </servlet>
+  <servlet>
+    <servlet-name>RespondFeedbackServlet</servlet-name>
+    <servlet-class>servlet.RespondFeedbackServlet</servlet-class>
+  </servlet>
+  <servlet>
+    <servlet-name>TestFeedbackServlet</servlet-name>
+    <servlet-class>servlet.TestFeedbackServlet</servlet-class>
+  </servlet>
+  <servlet>
+    <servlet-name>TestDatabaseServlet</servlet-name>
+    <servlet-class>servlet.TestDatabaseServlet</servlet-class>
+  </servlet>
 
   <servlet-mapping>
     <servlet-name>LoginServlet</servlet-name>
@@ -173,7 +200,6 @@
     <servlet-name>LogoutServlet</servlet-name>
     <url-pattern>/logout</url-pattern>
   </servlet-mapping>
-
   <servlet-mapping>
     <servlet-name>RegisterServlet</servlet-name>
     <url-pattern>/registerServlet</url-pattern>
@@ -238,12 +264,40 @@
     <servlet-name>ScheduleManagementServlet</servlet-name>
     <url-pattern>/schedule-management</url-pattern>
   </servlet-mapping>
+  <servlet-mapping>
+    <servlet-name>UpdateUserServlet</servlet-name>
+    <url-pattern>/update-user</url-pattern>
+  </servlet-mapping>
+  <servlet-mapping>
+    <servlet-name>DeleteUserServlet</servlet-name>
+    <url-pattern>/delete-user</url-pattern>
+  </servlet-mapping>
+  <servlet-mapping>
+    <servlet-name>AddUserServlet</servlet-name>
+    <url-pattern>/add-user</url-pattern>
+  </servlet-mapping>
+  <servlet-mapping>
+    <servlet-name>GetFeedbackServlet</servlet-name>
+    <url-pattern>/get-feedback</url-pattern>
+  </servlet-mapping>
+  <servlet-mapping>
+    <servlet-name>RespondFeedbackServlet</servlet-name>
+    <url-pattern>/respond-feedback</url-pattern>
+  </servlet-mapping>
+  <servlet-mapping>
+    <servlet-name>TestFeedbackServlet</servlet-name>
+    <url-pattern>/test-feedback</url-pattern>
+  </servlet-mapping>
+  <servlet-mapping>
+    <servlet-name>TestDatabaseServlet</servlet-name>
+    <url-pattern>/test-database</url-pattern>
+  </servlet-mapping>
 
   <session-config>
     <session-timeout>30</session-timeout>
   </session-config>
   
   <welcome-file-list>
-    <welcome-file>jsp/login.jsp</welcome-file>
+    <welcome-file>index.jsp</welcome-file>
   </welcome-file-list>
 </web-app>

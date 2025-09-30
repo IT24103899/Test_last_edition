@@ -97,7 +97,7 @@ public class UserDAO {
         return counts;
     }
 
-    public void deleteUser(int userId) throws SQLException {
+    public boolean deleteUser(int userId) throws SQLException {
         String sql = "DELETE FROM bus_management.users WHERE id = ?";
         
         System.out.println("🗑️ Starting deleteUser for ID: " + userId);
@@ -113,8 +113,10 @@ public class UserDAO {
             
             if (rowsAffected > 0) {
                 System.out.println("✅ User deleted successfully from database");
+                return true;
             } else {
                 System.out.println("⚠️ No user found with ID: " + userId);
+                return false;
             }
             
         } catch (SQLException e) {
@@ -124,64 +126,41 @@ public class UserDAO {
         }
     }
     
-    public void updateUser(User user) throws SQLException {
+    public boolean updateUser(User user) throws SQLException {
         String sql = "UPDATE bus_management.users SET " +
                      "full_name = ?, " +
                      "email = ?, " +
                      "username = ?, " +
-                     (user.getPassword() != null ? "password = ?, " : "") +
                      "role = ? " +
                      "WHERE id = ?";
         
         System.out.println("✏️ Starting updateUser for ID: " + user.getId());
         System.out.println("📝 SQL: " + sql);
         
-        Connection conn = null;
-        try {
-            conn = DatabaseConnection.getConnection();
-            conn.setAutoCommit(false); // Start transaction
+        try (Connection conn = DatabaseConnection.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
             
-            try (PreparedStatement stmt = conn.prepareStatement(sql)) {
-                int paramIndex = 1;
-                
-                stmt.setString(paramIndex++, user.getFullName());
-                stmt.setString(paramIndex++, user.getEmail());
-                stmt.setString(paramIndex++, user.getUsername());
-                
-                if (user.getPassword() != null) {
-                    stmt.setString(paramIndex++, user.getPassword());
-                }
-                
-                stmt.setString(paramIndex++, user.getRole());
-                stmt.setInt(paramIndex, user.getId());
-                
-                int rowsAffected = stmt.executeUpdate();
-                System.out.println("📊 Rows affected: " + rowsAffected);
-                
-                if (rowsAffected == 0) {
-                    conn.rollback(); // Rollback on error
-                    throw new SQLException("User update failed, no rows affected");
-                }
-                
-                conn.commit(); // Commit transaction
-                System.out.println("✅ Transaction committed successfully");
-                
-            } catch (SQLException e) {
-                conn.rollback(); // Rollback on error
-                System.err.println("❌ Transaction rolled back: " + e.getMessage());
-                throw e;
+            stmt.setString(1, user.getFullName());
+            stmt.setString(2, user.getEmail());
+            stmt.setString(3, user.getUsername());
+            stmt.setString(4, user.getRole());
+            stmt.setInt(5, user.getId());
+            
+            int rowsAffected = stmt.executeUpdate();
+            System.out.println("📊 Rows affected: " + rowsAffected);
+            
+            if (rowsAffected > 0) {
+                System.out.println("✅ User updated successfully");
+                return true;
+            } else {
+                System.out.println("⚠️ No user found with ID: " + user.getId());
+                return false;
             }
+            
         } catch (SQLException e) {
             System.err.println("❌ Error in updateUser: " + e.getMessage());
+            e.printStackTrace();
             throw e;
-        } finally {
-            if (conn != null) {
-                try {
-                    conn.close();
-                } catch (SQLException e) {
-                    System.err.println("❌ Error closing connection: " + e.getMessage());
-                }
-            }
         }
     }
     

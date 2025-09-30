@@ -51,7 +51,7 @@ INSERT INTO bus_management.schedules (route, departure_time, arrival_time, bus_i
 ('Colombo - Jaffna', '20:00:00', '06:00:00', 'SL-006', 'Daily'),
 ('Colombo - Trincomalee', '21:30:00', '07:30:00', 'SL-008', 'Weekdays'),
 ('Colombo - Anuradhapura', '07:00:00', '12:00:00', 'SL-010', 'Daily');
-select * from feedback]]></console>
+select * from users]]></console>
     </connection>
   </component>
   <component name="DBNavigator.Project.DatabaseEditorStateManager">

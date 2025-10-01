@@ -147,6 +147,18 @@
     <servlet-name>TestDatabaseServlet</servlet-name>
     <servlet-class>servlet.TestDatabaseServlet</servlet-class>
   </servlet>
+  <servlet>
+    <servlet-name>TestBookingServlet</servlet-name>
+    <servlet-class>servlet.TestBookingServlet</servlet-class>
+  </servlet>
+  <servlet>
+    <servlet-name>UpdateBookingServlet</servlet-name>
+    <servlet-class>servlet.UpdateBookingServlet</servlet-class>
+  </servlet>
+  <servlet>
+    <servlet-name>DeleteBookingServlet</servlet-name>
+    <servlet-class>servlet.DeleteBookingServlet</servlet-class>
+  </servlet>
 
   <servlet-mapping>
     <servlet-name>LoginServlet</servlet-name>
@@ -291,6 +303,18 @@
   <servlet-mapping>
     <servlet-name>TestDatabaseServlet</servlet-name>
     <url-pattern>/test-database</url-pattern>
+  </servlet-mapping>
+  <servlet-mapping>
+    <servlet-name>TestBookingServlet</servlet-name>
+    <url-pattern>/test-booking</url-pattern>
+  </servlet-mapping>
+  <servlet-mapping>
+    <servlet-name>UpdateBookingServlet</servlet-name>
+    <url-pattern>/update-booking</url-pattern>
+  </servlet-mapping>
+  <servlet-mapping>
+    <servlet-name>DeleteBookingServlet</servlet-name>
+    <url-pattern>/delete-booking</url-pattern>
   </servlet-mapping>
 
   <session-config>

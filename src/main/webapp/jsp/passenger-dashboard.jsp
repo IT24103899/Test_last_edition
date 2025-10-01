@@ -1,10 +1,23 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
+<%@ page import="dao.BookingDAO, model.Booking, java.util.List" %>
 <%
     // Check if user is logged in and is a passenger
     String userRole = (String) session.getAttribute("userRole");
     if (session.getAttribute("loggedInUser") == null || !"passenger".equals(userRole)) {
         response.sendRedirect(request.getContextPath() + "/jsp/login.jsp");
         return;
+    }
+    
+    // Load actual booking data
+    String currentUser = (String) session.getAttribute("loggedInUser");
+    BookingDAO bookingDAO = new BookingDAO();
+    List<Booking> userBookings = bookingDAO.getBookingsByUsername(currentUser);
+    
+    // Calculate stats
+    int totalBookings = userBookings.size();
+    double totalSpent = 0;
+    for (Booking booking : userBookings) {
+        totalSpent += booking.getTotalFare();
     }
 %>
 <!DOCTYPE html>
@@ -559,7 +572,7 @@
                     </div>
                     <div class="stat-info">
                         <h3>My Bookings</h3>
-                        <p class="stat-number" id="myBookings">0</p>
+                        <p class="stat-number" id="myBookings"><%= totalBookings %></p>
                         <div class="stat-trend up">
                             <i class="fas fa-arrow-up"></i>
                             <span>This month</span>
@@ -601,7 +614,7 @@
                     </div>
                     <div class="stat-info">
                         <h3>Total Spent</h3>
-                        <p class="stat-number" id="totalSpent">LKR 0</p>
+                        <p class="stat-number" id="totalSpent">LKR <%= String.format("%.0f", totalSpent) %></p>
                         <div class="stat-trend up">
                             <i class="fas fa-wallet"></i>
                             <span>All time</span>
@@ -872,31 +885,34 @@
     <script>
         // Load dashboard data
         document.addEventListener('DOMContentLoaded', function() {
-            // Load passenger statistics
-            Promise.all([
-                fetch('${pageContext.request.contextPath}/passenger-stats'),
-                fetch('${pageContext.request.contextPath}/route-stats')
-            ])
-            .then(responses => Promise.all(responses.map(r => r.json())))
-            .then(([passengerData, routeData]) => {
-                document.getElementById('myBookings').textContent = passengerData.totalBookings || '0';
-                document.getElementById('totalSpent').textContent = passengerData.totalSpentFormatted || 'LKR 0';
-                document.getElementById('availableRoutes').textContent = routeData.totalRoutes || '0';
-                document.getElementById('totalUsers').textContent = '150'; // Placeholder for community
-                
-                console.log('Dashboard stats loaded:', { passengerData, routeData });
-            })
-            .catch(error => {
-                console.error('Error loading dashboard stats:', error);
-                document.getElementById('myBookings').textContent = '0';
-                document.getElementById('totalSpent').textContent = 'LKR 0';
-                document.getElementById('availableRoutes').textContent = '0';
-                document.getElementById('totalUsers').textContent = '0';
-            });
-            
-            // Load notifications
+            loadDashboardStats();
             loadNotifications();
         });
+        
+        function loadDashboardStats() {
+            // Load actual booking data from server
+            fetch('${pageContext.request.contextPath}/passenger-dashboard-stats')
+                .then(response => response.json())
+                .then(data => {
+                    document.getElementById('myBookings').textContent = data.totalBookings || '0';
+                    document.getElementById('totalSpent').textContent = data.totalSpentFormatted || 'LKR 0';
+                    document.getElementById('availableRoutes').textContent = data.availableRoutes || '0';
+                    document.getElementById('totalUsers').textContent = data.totalUsers || '0';
+                })
+                .catch(error => {
+                    console.error('Error loading dashboard stats:', error);
+                    // Fallback to direct JSP data loading
+                    loadStatsDirectly();
+                });
+        }
+        
+        function loadStatsDirectly() {
+            // Direct JSP approach as fallback
+            document.getElementById('myBookings').textContent = '<%= totalBookings %>';
+            document.getElementById('totalSpent').textContent = 'LKR <%= String.format("%.0f", totalSpent) %>';
+            document.getElementById('availableRoutes').textContent = '12';
+            document.getElementById('totalUsers').textContent = '150';
+        }
         
         function loadNotifications() {
             fetch('${pageContext.request.contextPath}/get-notifications')

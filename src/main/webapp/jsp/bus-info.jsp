@@ -1107,6 +1107,52 @@
                 <% } %>
             </div>
             
+            <!-- Add Bus Modal -->
+            <div id="addModal" class="modal">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h2 class="modal-title"><i class="fas fa-plus"></i> Deploy New Bus</h2>
+                        <button class="close-btn" onclick="closeModal('addModal')">&times;</button>
+                    </div>
+                    
+                    <form id="addBusForm">
+                        <div class="form-group">
+                            <label for="addBusId">Bus ID</label>
+                            <input type="text" id="addBusId" name="busId" placeholder="e.g., SL-005" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="addModel">Model</label>
+                            <input type="text" id="addModel" name="model" placeholder="e.g., Volvo B7R Premium" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="addCapacity">Capacity</label>
+                            <input type="number" id="addCapacity" name="capacity" min="1" max="100" value="40" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="addRoute">Route</label>
+                            <input type="text" id="addRoute" name="route" placeholder="e.g., Colombo - Kandy">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="addStatus">Status</label>
+                            <select id="addStatus" name="status" required>
+                                <option value="available" selected>Available</option>
+                                <option value="maintenance">Maintenance</option>
+                                <option value="inactive">Inactive</option>
+                            </select>
+                        </div>
+                        
+                        <div class="modal-actions">
+                            <button type="button" class="btn-cancel" onclick="closeModal('addModal')">Cancel</button>
+                            <button type="submit" class="btn-save">Deploy Bus</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            
             <!-- Edit Bus Modal -->
             <div id="editModal" class="modal">
                 <div class="modal-content">
@@ -1119,8 +1165,8 @@
                         <input type="hidden" id="editBusId" name="busId">
                         
                         <div class="form-group">
-                            <label for="editBusNumber">Bus Number</label>
-                            <input type="text" id="editBusNumber" name="busNumber" required>
+                            <label for="editBusNumber">Bus ID</label>
+                            <input type="text" id="editBusNumber" name="busId" required>
                         </div>
                         
                         <div class="form-group">
@@ -1141,9 +1187,9 @@
                         <div class="form-group">
                             <label for="editStatus">Status</label>
                             <select id="editStatus" name="status" required>
-                                <option value="Active">Active</option>
-                                <option value="Maintenance">Maintenance</option>
-                                <option value="Inactive">Inactive</option>
+                                <option value="available">Available</option>
+                                <option value="maintenance">Maintenance</option>
+                                <option value="inactive">Inactive</option>
                             </select>
                         </div>
                         
@@ -1184,7 +1230,49 @@
 
         // Add bus functionality
         document.getElementById('addBusBtn').addEventListener('click', function() {
-            alert('🚌 Add Bus functionality - Connect to your bus management system');
+            document.getElementById('addModal').style.display = 'block';
+        });
+        
+        // Handle add form submission
+        document.getElementById('addBusForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            console.log('📤 Add bus form submitted');
+            
+            const formData = new FormData(this);
+            const params = new URLSearchParams();
+            
+            for (let [key, value] of formData.entries()) {
+                params.append(key, value);
+                console.log(`   ${key}: ${value}`);
+            }
+            
+            console.log('🌐 Sending request to: ${pageContext.request.contextPath}/add-bus');
+            
+            fetch('${pageContext.request.contextPath}/add-bus', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded'
+                },
+                body: params.toString()
+            })
+            .then(response => {
+                console.log('📥 Response status:', response.status);
+                return response.json();
+            })
+            .then(data => {
+                console.log('📋 Response data:', data);
+                if (data.success) {
+                    alert('✅ Bus deployed successfully!');
+                    closeModal('addModal');
+                    window.location.reload();
+                } else {
+                    alert('❌ Error: ' + (data.message || data.error || 'Failed to deploy bus'));
+                }
+            })
+            .catch(error => {
+                console.error('❌ Fetch error:', error);
+                alert('❌ System error: Failed to deploy bus');
+            });
         });
         
         // Debug function to test servlet connectivity
@@ -1260,7 +1348,7 @@
             document.getElementById('editModel').value = busData.model || '';
             document.getElementById('editCapacity').value = busData.capacity || '';
             document.getElementById('editRoute').value = busData.route || '';
-            document.getElementById('editStatus').value = busData.status || 'Active';
+            document.getElementById('editStatus').value = busData.status || 'available';
             
             document.getElementById('editModal').style.display = 'block';
             console.log('✅ Edit modal opened');
@@ -1342,7 +1430,11 @@
         
         // Close modal when clicking outside
         window.onclick = function(event) {
+            const addModal = document.getElementById('addModal');
             const editModal = document.getElementById('editModal');
+            if (event.target === addModal) {
+                closeModal('addModal');
+            }
             if (event.target === editModal) {
                 closeModal('editModal');
             }

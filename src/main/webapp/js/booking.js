@@ -367,15 +367,29 @@ class BookingManager {
     }
     
     async handleSubmit() {
+        console.log('=== FORM SUBMISSION DEBUG ===');
         console.log('Form submitted');
         
         if (!this.validateForm()) {
+            console.error('Form validation failed');
             alert('Please complete all required fields');
             return;
         }
         
         const proceedBtn = document.getElementById('proceedBtn');
         const btnText = proceedBtn.querySelector('.btn-text');
+        const form = document.getElementById('bookingForm');
+        
+        console.log('Form element:', form);
+        console.log('Form action:', form.action);
+        console.log('Form method:', form.method);
+        
+        // Debug: Log all form data
+        const formData = new FormData(form);
+        console.log('\n--- FORM DATA ---');
+        for (let [key, value] of formData.entries()) {
+            console.log(key + ': ' + value);
+        }
         
         // Show loading state
         proceedBtn.disabled = true;
@@ -385,6 +399,7 @@ class BookingManager {
         
         try {
             // Simulate processing
+            console.log('Simulating payment processing...');
             await new Promise(resolve => setTimeout(resolve, 2000));
             
             // Show success and submit form
@@ -392,13 +407,15 @@ class BookingManager {
                 btnText.innerHTML = '<i class="fas fa-check"></i> Booking Confirmed!';
             }
             
+            console.log('Payment simulation complete, submitting form...');
+            
             // Submit the form normally after a short delay
             setTimeout(() => {
-                const form = document.getElementById('bookingForm');
-                
                 // Add the calculated total fare to the form
                 const selectedSeatsCount = this.selectedSeats.length;
                 const grandTotal = (selectedSeatsCount * this.baseFare) + (selectedSeatsCount * this.taxes) + (selectedSeatsCount > 0 ? this.serviceFee : 0);
+                
+                console.log('Calculated grand total:', grandTotal);
                 
                 // Create hidden input for total fare
                 let totalFareInput = document.getElementById('calculatedTotalFare');
@@ -411,9 +428,22 @@ class BookingManager {
                 }
                 totalFareInput.value = grandTotal;
                 
+                console.log('Added calculated total fare to form:', grandTotal);
+                
+                // Debug: Log final form data before submission
+                const finalFormData = new FormData(form);
+                console.log('\n--- FINAL FORM DATA BEFORE SUBMISSION ---');
+                for (let [key, value] of finalFormData.entries()) {
+                    console.log(key + ': ' + value);
+                }
+                
+                console.log('Submitting form to:', form.action);
+                
                 // Remove event listener and submit
                 form.removeEventListener('submit', this.handleSubmit);
                 form.submit();
+                
+                console.log('Form.submit() called');
             }, 1000);
             
         } catch (error) {

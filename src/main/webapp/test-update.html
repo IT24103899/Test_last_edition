@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test Update User</title>
+</head>
+<body>
+    <h2>Test Update User Functionality</h2>
+    
+    <form id="testForm">
+        <p>
+            <label>User ID:</label>
+            <input type="number" name="userId" value="1" required>
+        </p>
+        <p>
+            <label>Username:</label>
+            <input type="text" name="username" value="testuser" required>
+        </p>
+        <p>
+            <label>Full Name:</label>
+            <input type="text" name="fullName" value="Test User Updated" required>
+        </p>
+        <p>
+            <label>Email:</label>
+            <input type="email" name="email" value="test@updated.com" required>
+        </p>
+        <p>
+            <label>Role:</label>
+            <select name="role" required>
+                <option value="passenger">Passenger</option>
+                <option value="admin">Admin</option>
+                <option value="staff">Staff</option>
+            </select>
+        </p>
+        <p>
+            <button type="submit">Update User</button>
+        </p>
+    </form>
+    
+    <div id="result"></div>
+    
+    <script>
+        document.getElementById('testForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const formData = new FormData(this);
+            const params = new URLSearchParams();
+            
+            for (let [key, value] of formData.entries()) {
+                params.append(key, value);
+                console.log(`${key}: ${value}`);
+            }
+            
+            console.log('Sending request to: /Test/update-user');
+            console.log('Request body:', params.toString());
+            
+            fetch('/Test/update-user', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded'
+                },
+                body: params.toString()
+            })
+            .then(response => {
+                console.log('Response status:', response.status);
+                return response.json();
+            })
+            .then(data => {
+                console.log('Response data:', data);
+                document.getElementById('result').innerHTML = 
+                    '<h3>Result:</h3><pre>' + JSON.stringify(data, null, 2) + '</pre>';
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                document.getElementById('result').innerHTML = 
+                    '<h3>Error:</h3><p>' + error.message + '</p>';
+            });
+        });
+    </script>
+</body>
+</html>

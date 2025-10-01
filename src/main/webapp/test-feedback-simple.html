@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Simple Feedback Test</title>
+</head>
+<body>
+    <h1>Feedback Data Test</h1>
+    <button onclick="testFeedback()">Load Feedback</button>
+    <div id="result"></div>
+
+    <script>
+        function testFeedback() {
+            console.log('Testing feedback load...');
+            
+            fetch('/Test/get-feedback')
+                .then(response => {
+                    console.log('Status:', response.status);
+                    return response.text();
+                })
+                .then(text => {
+                    console.log('Raw response:', text);
+                    document.getElementById('result').innerHTML = '<pre>' + text + '</pre>';
+                    
+                    try {
+                        const data = JSON.parse(text);
+                        console.log('Parsed data:', data);
+                        
+                        if (data.feedback && data.feedback.length > 0) {
+                            let html = '<h2>Feedback Items:</h2>';
+                            data.feedback.forEach(item => {
+                                html += '<div style="border:1px solid #ccc; margin:10px; padding:10px;">';
+                                html += '<strong>ID:</strong> ' + item.id + '<br>';
+                                html += '<strong>User:</strong> ' + item.userName + '<br>';
+                                html += '<strong>Rating:</strong> ' + item.rating + '/5<br>';
+                                html += '<strong>Type:</strong> ' + item.feedbackType + '<br>';
+                                html += '<strong>Status:</strong> ' + item.status + '<br>';
+                                html += '<strong>Text:</strong> ' + item.feedbackText + '<br>';
+                                html += '<strong>Date:</strong> ' + item.createdAt + '<br>';
+                                if (item.adminResponse) {
+                                    html += '<strong>Admin Response:</strong> ' + item.adminResponse + '<br>';
+                                }
+                                html += '</div>';
+                            });
+                            document.getElementById('result').innerHTML = html;
+                        }
+                    } catch (e) {
+                        console.error('Parse error:', e);
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    document.getElementById('result').innerHTML = 'Error: ' + error.message;
+                });
+        }
+    </script>
+</body>
+</html>

@@ -1035,16 +1035,16 @@
                     <div class="stat-label">Total Fleet</div>
                 </div>
                 <div class="stat-card active">
-                    <div class="stat-number"><%= buses.stream().mapToInt(b -> "Active".equals(b.getStatus()) ? 1 : 0).sum() %></div>
-                    <div class="stat-label">Active Buses</div>
+                    <div class="stat-number"><%= buses.stream().mapToInt(b -> "available".equalsIgnoreCase(b.getStatus()) ? 1 : 0).sum() %></div>
+                    <div class="stat-label">Available Buses</div>
                 </div>
                 <div class="stat-card maintenance">
-                    <div class="stat-number"><%= buses.stream().mapToInt(b -> "Maintenance".equals(b.getStatus()) ? 1 : 0).sum() %></div>
+                    <div class="stat-number"><%= buses.stream().mapToInt(b -> "maintenance".equalsIgnoreCase(b.getStatus()) ? 1 : 0).sum() %></div>
                     <div class="stat-label">In Maintenance</div>
                 </div>
                 <div class="stat-card routes">
-                    <div class="stat-number"><%= buses.stream().map(b -> b.getRoute()).distinct().mapToInt(r -> 1).sum() %></div>
-                    <div class="stat-label">Active Routes</div>
+                    <div class="stat-number"><%= buses.stream().mapToInt(b -> "inactive".equalsIgnoreCase(b.getStatus()) ? 1 : 0).sum() %></div>
+                    <div class="stat-label">Inactive Buses</div>
                 </div>
             </div>
 
@@ -1066,9 +1066,9 @@
                     </div>
                     <select class="filter-select" id="statusFilter">
                         <option value="">All Status</option>
-                        <option value="Active">Active</option>
-                        <option value="Maintenance">Maintenance</option>
-                        <option value="Inactive">Inactive</option>
+                        <option value="available">Available</option>
+                        <option value="maintenance">Maintenance</option>
+                        <option value="inactive">Inactive</option>
                     </select>
                 </div>
             </div>

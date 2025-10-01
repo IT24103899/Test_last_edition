@@ -1,0 +1,12 @@
+After you add the database columns, replace these lines in BookingDAO.java:
+
+Line ~15: Change SQL to:
+String sql = "INSERT INTO booked (username, bus_id, route, travel_date, passengers, seat_numbers, contact, total_fare, base_fare, taxes, service_fee, status, booking_date) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+
+Line ~32: Change parameters to:
+stmt.setDouble(8, booking.getTotalFare());
+stmt.setDouble(9, booking.getBaseFare());
+stmt.setDouble(10, booking.getTaxes());
+stmt.setDouble(11, booking.getServiceFee());
+stmt.setString(12, booking.getStatus());
+stmt.setTimestamp(13, booking.getBookingDate());

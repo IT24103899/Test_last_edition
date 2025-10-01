@@ -395,6 +395,22 @@ class BookingManager {
             // Submit the form normally after a short delay
             setTimeout(() => {
                 const form = document.getElementById('bookingForm');
+                
+                // Add the calculated total fare to the form
+                const selectedSeatsCount = this.selectedSeats.length;
+                const grandTotal = (selectedSeatsCount * this.baseFare) + (selectedSeatsCount * this.taxes) + (selectedSeatsCount > 0 ? this.serviceFee : 0);
+                
+                // Create hidden input for total fare
+                let totalFareInput = document.getElementById('calculatedTotalFare');
+                if (!totalFareInput) {
+                    totalFareInput = document.createElement('input');
+                    totalFareInput.type = 'hidden';
+                    totalFareInput.id = 'calculatedTotalFare';
+                    totalFareInput.name = 'calculatedTotalFare';
+                    form.appendChild(totalFareInput);
+                }
+                totalFareInput.value = grandTotal;
+                
                 // Remove event listener and submit
                 form.removeEventListener('submit', this.handleSubmit);
                 form.submit();

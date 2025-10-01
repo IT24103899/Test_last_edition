@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Premium Travel - Bus Management System</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+            --neon-blue: linear-gradient(135deg, #00d4ff 0%, #090979 100%);
+            --neon-pink: linear-gradient(135deg, #ff0844 0%, #ffb199 100%);
+            --neon-green: linear-gradient(135deg, #00ff88 0%, #00b4db 100%);
+            --neon-purple: linear-gradient(135deg, #a29bfe 0%, #6c5ce7 100%);
+            --neon-orange: linear-gradient(135deg, #fdcb6e 0%, #e17055 100%);
+            --cosmic-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 25%, #f093fb 50%, #f5576c 75%, #4facfe 100%);
+            --glass-bg: rgba(255, 255, 255, 0.08);
+            --glass-border: rgba(255, 255, 255, 0.12);
+            --text-primary: #ffffff;
+            --text-secondary: rgba(255, 255, 255, 0.8);
+        }
+        
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-image: url('https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?ixlib=rb-4.0.3&auto=format&fit=crop&w=2069&q=80');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            min-height: 100vh;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.95), rgba(118, 75, 162, 0.92), rgba(240, 147, 251, 0.88));
+            z-index: 1;
+            animation: cosmicFlow 20s ease-in-out infinite;
+        }
+        
+        @keyframes cosmicFlow {
+            0%, 100% { background: linear-gradient(135deg, rgba(102, 126, 234, 0.95), rgba(118, 75, 162, 0.92)); }
+            25% { background: linear-gradient(135deg, rgba(240, 147, 251, 0.92), rgba(245, 87, 108, 0.95)); }
+            50% { background: linear-gradient(135deg, rgba(79, 172, 254, 0.92), rgba(0, 242, 254, 0.95)); }
+            75% { background: linear-gradient(135deg, rgba(0, 255, 136, 0.92), rgba(0, 180, 219, 0.95)); }
+        }
+        
+        .cosmic-particles {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: 2;
+            pointer-events: none;
+        }
+        
+        .particle {
+            position: absolute;
+            width: 4px; height: 4px;
+            background: white;
+            border-radius: 50%;
+            animation: float 15s infinite linear;
+            opacity: 0.6;
+        }
+        
+        @keyframes float {
+            0% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+            10% { opacity: 0.6; }
+            90% { opacity: 0.6; }
+            100% { transform: translateY(-100px) rotate(360deg); opacity: 0; }
+        }
+        
+        .login-container {
+            position: relative;
+            z-index: 10;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+        }
+        
+        .login-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(40px);
+            border-radius: 25px;
+            box-shadow: 0 25px 80px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            border: 1px solid var(--glass-border);
+            width: 100%;
+            max-width: 450px;
+            overflow: hidden;
+            position: relative;
+            animation: cardEntrance 1s ease-out;
+        }
+        
+        @keyframes cardEntrance {
+            0% { opacity: 0; transform: translateY(50px) scale(0.9); }
+            100% { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        
+        .login-section {
+            padding: 3rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        
+        .login-section::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 4px;
+            background: var(--cosmic-gradient);
+            border-radius: 25px 25px 0 0;
+        }
+        
+        .login-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+        
+        .brand-logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+        
+        .logo-icon {
+            width: 60px; height: 60px;
+            background: var(--neon-blue);
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            color: white;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            animation: logoGlow 3s ease-in-out infinite;
+        }
+        
+        @keyframes logoGlow {
+            0%, 100% { box-shadow: 0 0 20px rgba(0, 212, 255, 0.5); }
+            50% { box-shadow: 0 0 30px rgba(255, 8, 68, 0.5); }
+        }
+        
+        .brand-title {
+            font-family: 'Orbitron', monospace;
+            font-size: 2rem;
+            font-weight: 900;
+            background: var(--cosmic-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .login-title {
+            font-size: 2rem;
+            font-weight: 800;
+            background: var(--cosmic-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 0.5rem;
+            animation: titleShimmer 5s ease-in-out infinite;
+        }
+        
+        @keyframes titleShimmer {
+            0%, 100% { background: var(--cosmic-gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+            50% { background: var(--neon-blue); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        }
+        
+        .login-subtitle {
+            font-size: 0.95rem;
+            color: var(--text-secondary);
+            font-weight: 400;
+        }
+        
+        .demo-info {
+            background: rgba(0, 255, 136, 0.1);
+            border: 1px solid rgba(0, 255, 136, 0.3);
+            border-radius: 15px;
+            padding: 1rem;
+            margin-bottom: 2rem;
+            color: #00ff88;
+            text-align: center;
+            font-size: 0.9rem;
+        }
+        
+        .login-form {
+            display: grid;
+            gap: 1.5rem;
+        }
+        
+        .form-group {
+            position: relative;
+        }
+        
+        .form-label {
+            display: block;
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-bottom: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .form-label i {
+            margin-right: 0.5rem;
+            color: #00d4ff;
+        }
+        
+        .form-input {
+            width: 100%;
+            padding: 1rem 1.25rem;
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            color: var(--text-primary);
+            font-size: 1rem;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+        
+        .form-input:focus {
+            outline: none;
+            border-color: #00d4ff;
+            background: rgba(255, 255, 255, 0.08);
+            box-shadow: 0 0 30px rgba(0, 212, 255, 0.3), inset 0 0 20px rgba(0, 212, 255, 0.1);
+            transform: translateY(-2px);
+        }
+        
+        .form-input::placeholder {
+            color: rgba(255, 255, 255, 0.4);
+        }
+        
+        .login-button {
+            padding: 1.25rem 2rem;
+            background: var(--neon-blue);
+            border: none;
+            border-radius: 12px;
+            color: white;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.4s ease;
+            position: relative;
+            overflow: hidden;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-top: 0.5rem;
+        }
+        
+        .login-button::before {
+            content: '';
+            position: absolute;
+            top: 0; left: -100%; width: 100%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            transition: all 0.6s ease;
+        }
+        
+        .login-button:hover::before { left: 100%; }
+        .login-button:hover {
+            transform: translateY(-3px) scale(1.02);
+            box-shadow: 0 15px 40px rgba(0, 212, 255, 0.4), 0 0 30px rgba(0, 212, 255, 0.3);
+            background: var(--neon-pink);
+        }
+        
+        .login-button:active {
+            transform: translateY(-1px) scale(0.98);
+        }
+        
+        .form-footer {
+            text-align: center;
+            margin-top: 1.5rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .register-link {
+            color: var(--text-secondary);
+            font-size: 1rem;
+        }
+        
+        .register-link a {
+            color: #00d4ff;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        .register-link a:hover {
+            color: #ff0844;
+            text-shadow: 0 0 10px rgba(255, 8, 68, 0.5);
+        }
+        
+        @media (max-width: 768px) {
+            .login-container { padding: 1rem; }
+            .login-section { padding: 2rem; }
+            .brand-title { font-size: 1.5rem; }
+            .login-title { font-size: 1.5rem; }
+            .logo-icon { width: 50px; height: 50px; font-size: 1.5rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="cosmic-particles"></div>
+    
+    <div class="login-container">
+        <div class="login-card">
+            <div class="login-section">
+                <div class="brand-logo">
+                    <div class="logo-icon">
+                        <i class="fas fa-rocket"></i>
+                    </div>
+                    <div class="brand-title">Premium Travel</div>
+                </div>
+                
+                <div class="login-header">
+                    <h1 class="login-title">Welcome Back</h1>
+                    <p class="login-subtitle">Access your command center and continue your journey</p>
+                </div>
+
+                <div class="demo-info">
+                    <i class="fas fa-info-circle"></i> 
+                    This is a standalone demo version. Click "Launch Session" to see the system in action!
+                </div>
+
+                <form class="login-form" onsubmit="return handleLogin(event)">
+                    <div class="form-group">
+                        <label class="form-label" for="username">
+                            <i class="fas fa-user-astronaut"></i> Username
+                        </label>
+                        <input type="text" class="form-input" id="username" name="username" 
+                               placeholder="Enter your cosmic identifier" value="admin" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="password">
+                            <i class="fas fa-key"></i> Password
+                        </label>
+                        <input type="password" class="form-input" id="password" name="password" 
+                               placeholder="Enter your secure access code" value="password" required>
+                    </div>
+
+                    <button type="submit" class="login-button">
+                        <i class="fas fa-rocket"></i>
+                        Launch Session
+                    </button>
+                </form>
+
+                <div class="form-footer">
+                    <div class="register-link">
+                        New to our galaxy? 
+                        <a href="#" onclick="showRegisterDemo()">Join the mission</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Create cosmic particles
+        function createParticles() {
+            const container = document.querySelector('.cosmic-particles');
+            for (let i = 0; i < 50; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.animationDelay = Math.random() * 15 + 's';
+                particle.style.animationDuration = (Math.random() * 10 + 10) + 's';
+                container.appendChild(particle);
+            }
+        }
+        
+        function handleLogin(event) {
+            event.preventDefault();
+            
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            
+            // Show loading state
+            const button = document.querySelector('.login-button');
+            button.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Launching...';
+            button.disabled = true;
+            
+            // Simulate login process
+            setTimeout(() => {
+                if (username && password) {
+                    alert('🚀 Welcome to Premium Travel!\n\nThis is a demo version. In the full system, you would be redirected to:\n\n• Admin Dashboard (for admin users)\n• Passenger Dashboard (for passengers)\n• Fleet Management\n• User Management\n• Reports & Analytics\n\nAll with real database connectivity!');
+                    
+                    // Reset button
+                    button.innerHTML = '<i class="fas fa-rocket"></i> Launch Session';
+                    button.disabled = false;
+                } else {
+                    alert('❌ Please enter both username and password');
+                    button.innerHTML = '<i class="fas fa-rocket"></i> Launch Session';
+                    button.disabled = false;
+                }
+            }, 2000);
+            
+            return false;
+        }
+        
+        function showRegisterDemo() {
+            alert('🌟 Registration Demo\n\nIn the full system, this would open a registration form with:\n\n• User Information Fields\n• Role Selection (Admin/Passenger)\n• Email Verification\n• Password Security Requirements\n• Terms & Conditions\n\nAll with beautiful futuristic styling!');
+        }
+        
+        // Initialize particles when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            createParticles();
+            
+            // Auto-focus username field
+            document.getElementById('username').focus();
+        });
+        
+        // Add input animation effects
+        document.querySelectorAll('.form-input').forEach(input => {
+            input.addEventListener('focus', function() {
+                this.parentElement.style.transform = 'translateY(-2px)';
+            });
+            
+            input.addEventListener('blur', function() {
+                this.parentElement.style.transform = 'translateY(0)';
+            });
+        });
+    </script>
+</body>
+</html>

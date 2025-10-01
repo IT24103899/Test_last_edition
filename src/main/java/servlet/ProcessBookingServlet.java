@@ -36,8 +36,16 @@ public class ProcessBookingServlet extends HttpServlet {
             String seatNumbers = request.getParameter("seatNumbers");
             String contact = request.getParameter("contact");
             
-            // Calculate total fare (LKR 1500 per seat)
-            double totalFare = passengers * 1500.0;
+            // Get fare breakdown from the form
+            String baseFareStr = request.getParameter("baseFare");
+            double baseFarePerSeat = baseFareStr != null ? Double.parseDouble(baseFareStr) : 1500.0;
+            
+            // Calculate breakdown
+            double totalBaseFare = passengers * baseFarePerSeat;
+            double taxesPerSeat = Math.round(baseFarePerSeat * 0.18); // 18% GST
+            double totalTaxes = passengers * taxesPerSeat;
+            double serviceFee = 50; // Fixed service fee
+            double totalFare = totalBaseFare + totalTaxes + serviceFee;
             
             // Create booking object
             Booking booking = new Booking();
@@ -49,6 +57,9 @@ public class ProcessBookingServlet extends HttpServlet {
             booking.setSeatNumbers(seatNumbers);
             booking.setContact(contact);
             booking.setTotalFare(totalFare);
+            booking.setBaseFare(totalBaseFare);
+            booking.setTaxes(totalTaxes);
+            booking.setServiceFee(serviceFee);
             booking.setStatus("CONFIRMED");
             booking.setBookingDate(new Timestamp(System.currentTimeMillis()));
             

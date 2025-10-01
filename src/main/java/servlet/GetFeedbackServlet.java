@@ -2,7 +2,11 @@ package servlet;
 
 import dao.FeedbackDAO;
 import model.Feedback;
+import Util.HarmfulContentDetector;
 import com.google.gson.Gson;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
 
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
@@ -32,8 +36,24 @@ public class GetFeedbackServlet extends HttpServlet {
             List<Feedback> feedbackList = feedbackDAO.getAllFeedback();
             System.out.println("GetFeedbackServlet: Loaded " + feedbackList.size() + " feedback items");
             
+            // Add harmful content detection
+            JsonArray feedbackArray = new JsonArray();
+            for (Feedback feedback : feedbackList) {
+                JsonObject feedbackObj = gson.toJsonTree(feedback).getAsJsonObject();
+                
+                boolean isHarmful = HarmfulContentDetector.isHarmful(feedback.getFeedbackText());
+                String harmfulReason = HarmfulContentDetector.getHarmfulReason(feedback.getFeedbackText());
+                
+                feedbackObj.addProperty("isHarmful", isHarmful);
+                if (harmfulReason != null) {
+                    feedbackObj.addProperty("harmfulReason", harmfulReason);
+                }
+                
+                feedbackArray.add(feedbackObj);
+            }
+            
             result.put("success", true);
-            result.put("feedback", feedbackList);
+            result.put("feedback", feedbackArray);
             result.put("count", feedbackList.size());
             
         } catch (Exception e) {

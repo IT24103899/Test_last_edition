@@ -412,6 +412,99 @@
             backdrop-filter: blur(15px);
         }
         
+        .notification-bell {
+            position: relative;
+            cursor: pointer;
+            margin-right: 15px;
+            padding: 10px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.1);
+            transition: all 0.3s;
+        }
+        
+        .notification-bell:hover {
+            background: rgba(255,255,255,0.2);
+        }
+        
+        .notification-count {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: #ff4757;
+            color: white;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+        
+        .notification-panel {
+            position: fixed;
+            top: 80px;
+            right: 20px;
+            width: 400px;
+            max-height: 500px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            z-index: 1000;
+            overflow: hidden;
+        }
+        
+        .notification-header {
+            background: #667eea;
+            color: white;
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .close-btn {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 24px;
+            cursor: pointer;
+        }
+        
+        .notification-list {
+            max-height: 400px;
+            overflow-y: auto;
+            padding: 10px;
+        }
+        
+        .notification-item {
+            padding: 15px;
+            border-bottom: 1px solid #eee;
+            border-left: 4px solid #667eea;
+        }
+        
+        .notification-item:last-child {
+            border-bottom: none;
+        }
+        
+        .notification-title {
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        
+        .notification-response {
+            background: #f8f9fa;
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px 0;
+        }
+        
+        .notification-date {
+            font-size: 12px;
+            color: #666;
+        }
+        
         @media (max-width: 768px) {
             .sidebar { width: 100%; position: relative; }
             .main-content { margin-left: 0; }
@@ -419,6 +512,7 @@
             .stat-card { flex-direction: column; text-align: center; }
             .header { flex-direction: column; gap: 1rem; margin: 0; border-radius: 0; }
             .content-section { margin: 1rem; }
+            .notification-panel { width: 90%; right: 5%; }
         }
     </style>
 </head>
@@ -594,8 +688,8 @@
             <h3>Feedback Responses</h3>
             <button onclick="closeNotifications()" class="close-btn">&times;</button>
         </div>
-        <div id="notificationContent" class="notification-content">
-            <p class="no-notifications">No new notifications</p>
+        <div id="notificationList" class="notification-list">
+            <div class="loading">Loading notifications...</div>
         </div>
     </div>
     

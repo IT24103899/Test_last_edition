@@ -98,6 +98,20 @@ public class FeedbackDAO {
         }
     }
     
+    public boolean deleteFeedback(int feedbackId) {
+        String sql = "DELETE FROM bus_management.feedback WHERE id=?";
+        
+        try (Connection conn = DatabaseConnection.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+            
+            stmt.setInt(1, feedbackId);
+            return stmt.executeUpdate() > 0;
+        } catch (SQLException e) {
+            e.printStackTrace();
+            return false;
+        }
+    }
+    
     public List<Feedback> getUserFeedbackWithResponses(int userId) {
         List<Feedback> feedbacks = new ArrayList<>();
         String sql = "SELECT f.*, COALESCE(a.full_name, 'Admin') as respondedByName FROM bus_management.feedback f LEFT JOIN bus_management.users a ON f.responded_by = a.id WHERE f.user_id = ? AND f.admin_response IS NOT NULL ORDER BY f.response_date DESC";

@@ -10,7 +10,7 @@ import java.util.List;
 public class BookingDAO {
     
     public boolean createBooking(Booking booking) {
-        String sql = "INSERT INTO booked (username, bus_id, route, travel_date, passengers, seat_numbers, contact, total_fare, status, booking_date) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+        String sql = "INSERT INTO booked (username, bus_id, route, travel_date, passengers, seat_numbers, contact, total_fare, base_fare, taxes, service_fee, status, booking_date) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
         
         try (Connection conn = DatabaseConnection.getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
@@ -23,8 +23,11 @@ public class BookingDAO {
             stmt.setString(6, booking.getSeatNumbers());
             stmt.setString(7, booking.getContact());
             stmt.setDouble(8, booking.getTotalFare());
-            stmt.setString(9, booking.getStatus());
-            stmt.setTimestamp(10, booking.getBookingDate());
+            stmt.setDouble(9, booking.getBaseFare());
+            stmt.setDouble(10, booking.getTaxes());
+            stmt.setDouble(11, booking.getServiceFee());
+            stmt.setString(12, booking.getStatus());
+            stmt.setTimestamp(13, booking.getBookingDate());
             
             int result = stmt.executeUpdate();
             return result > 0;

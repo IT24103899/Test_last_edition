@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test Servlet</title>
+</head>
+<body>
+    <h2>Test Update User Servlet</h2>
+    
+    <button onclick="testUpdate()">Test Update User</button>
+    <div id="result"></div>
+    
+    <script>
+        function testUpdate() {
+            const params = new URLSearchParams();
+            params.append('userId', '1');
+            params.append('username', 'testuser');
+            params.append('fullName', 'Test User Updated');
+            params.append('email', 'test@example.com');
+            params.append('role', 'passenger');
+            
+            console.log('Testing update with params:', params.toString());
+            
+            fetch('/Test/update-user', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded'
+                },
+                body: params.toString()
+            })
+            .then(response => {
+                console.log('Response status:', response.status);
+                console.log('Response headers:', response.headers);
+                return response.text();
+            })
+            .then(text => {
+                console.log('Raw response:', text);
+                document.getElementById('result').innerHTML = '<pre>' + text + '</pre>';
+                try {
+                    const data = JSON.parse(text);
+                    console.log('Parsed JSON:', data);
+                } catch (e) {
+                    console.error('Failed to parse JSON:', e);
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                document.getElementById('result').innerHTML = '<p>Error: ' + error.message + '</p>';
+            });
+        }
+    </script>
+</body>
+</html>

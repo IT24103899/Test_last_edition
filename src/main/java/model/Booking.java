@@ -13,6 +13,9 @@ public class Booking {
     private String seatNumbers;
     private String contact;
     private double totalFare;
+    private double baseFare;
+    private double taxes;
+    private double serviceFee;
     private String status;
     private Timestamp bookingDate;
 
@@ -60,6 +63,15 @@ public class Booking {
 
     public double getTotalFare() { return totalFare; }
     public void setTotalFare(double totalFare) { this.totalFare = totalFare; }
+
+    public double getBaseFare() { return baseFare; }
+    public void setBaseFare(double baseFare) { this.baseFare = baseFare; }
+
+    public double getTaxes() { return taxes; }
+    public void setTaxes(double taxes) { this.taxes = taxes; }
+
+    public double getServiceFee() { return serviceFee; }
+    public void setServiceFee(double serviceFee) { this.serviceFee = serviceFee; }
 
     public String getStatus() { return status; }
     public void setStatus(String status) { this.status = status; }

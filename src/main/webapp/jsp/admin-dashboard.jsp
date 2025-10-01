@@ -670,7 +670,7 @@
                 <li><a href="${pageContext.request.contextPath}/jsp/bus-info.jsp"><i class="fas fa-bus-alt"></i> Fleet Management</a></li>
                 <li><a href="${pageContext.request.contextPath}/jsp/schedule-management.jsp"><i class="fas fa-route"></i> Route Planning</a></li>
                 <li><a href="${pageContext.request.contextPath}/jsp/admin-feedback.jsp"><i class="fas fa-comment-dots"></i> Feedback Center</a></li>
-                <li><a href="${pageContext.request.contextPath}/jsp/booking.jsp"><i class="fas fa-clipboard-list"></i> Booking Analytics</a></li>
+                <li><a href="${pageContext.request.contextPath}/jsp/booking-analytics.jsp"><i class="fas fa-clipboard-list"></i> Booking Analytics</a></li>
                 <li><a href="${pageContext.request.contextPath}/jsp/reports-insights.jsp"><i class="fas fa-chart-line"></i> Reports & Insights</a></li>
                 <li><a href="${pageContext.request.contextPath}/jsp/system-settings.jsp"><i class="fas fa-cog"></i> System Settings</a></li>
             </ul>
@@ -772,10 +772,10 @@
                         <p>Optimize schedules and route planning</p>
                     </a>
                     
-                    <a href="${pageContext.request.contextPath}/jsp/booking.jsp" class="action-card">
+                    <a href="${pageContext.request.contextPath}/jsp/booking-analytics.jsp" class="action-card">
                         <i class="fas fa-chart-network"></i>
-                        <h3>Analytics Hub</h3>
-                        <p>Real-time insights and performance metrics</p>
+                        <h3>Booking Analytics</h3>
+                        <p>Comprehensive booking data and insights</p>
                     </a>
                     
                     <a href="${pageContext.request.contextPath}/jsp/admin-feedback.jsp" class="action-card">

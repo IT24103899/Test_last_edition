@@ -575,7 +575,7 @@
             margin-top: 2rem;
         }
         
-        .btn-respond, .btn-resolve {
+        .btn-respond, .btn-resolve, .btn-delete {
             padding: 1rem 2rem;
             border: 2px solid;
             border-radius: 15px;
@@ -592,7 +592,7 @@
             gap: 0.5rem;
         }
         
-        .btn-respond::before, .btn-resolve::before {
+        .btn-respond::before, .btn-resolve::before, .btn-delete::before {
             content: '';
             position: absolute;
             top: 0; left: -100%; width: 100%; height: 100%;
@@ -600,7 +600,7 @@
             transition: all 0.5s ease;
         }
         
-        .btn-respond:hover::before, .btn-resolve:hover::before {
+        .btn-respond:hover::before, .btn-resolve:hover::before, .btn-delete:hover::before {
             left: 100%;
         }
         
@@ -618,7 +618,14 @@
             box-shadow: 0 0 20px rgba(0, 255, 136, 0.3);
         }
         
-        .btn-respond:hover, .btn-resolve:hover {
+        .btn-delete {
+            background: rgba(255, 8, 68, 0.2);
+            color: #ff0844;
+            border-color: #ff0844;
+            box-shadow: 0 0 20px rgba(255, 8, 68, 0.3);
+        }
+        
+        .btn-respond:hover, .btn-resolve:hover, .btn-delete:hover {
             transform: translateY(-3px) scale(1.05);
             box-shadow: 0 15px 40px currentColor;
         }
@@ -689,6 +696,24 @@
         @media (max-width: 1024px) {
             .sidebar { width: 280px; }
             .main-content { margin-left: 280px; }
+        }
+        
+        .harmful-content {
+            border: 2px solid #ff0844 !important;
+            box-shadow: 0 0 20px rgba(255, 8, 68, 0.4) !important;
+        }
+        
+        .harmful-warning {
+            background: rgba(255, 8, 68, 0.2);
+            border: 1px solid rgba(255, 8, 68, 0.4);
+            border-radius: 10px;
+            padding: 1rem;
+            margin: 1rem 0;
+            color: #ff0844;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
         }
         
         @media (max-width: 768px) {
@@ -816,7 +841,12 @@
             const bookingInfo = (item.bookingId && item.bookingId > 0) ? 
                 '<p><strong>Booking ID:</strong> #' + item.bookingId + '</p>' : '';
             
-            html += '<div class="feedback-card">' +
+            const isHarmful = item.isHarmful || false;
+            const harmfulReason = item.harmfulReason || '';
+            const harmfulWarning = isHarmful ? 
+                '<div class="harmful-warning"><i class="fas fa-exclamation-triangle"></i> <strong>Potentially Harmful Content:</strong> ' + harmfulReason + '</div>' : '';
+            
+            html += '<div class="feedback-card' + (isHarmful ? ' harmful-content' : '') + '">' +
                 '<div class="feedback-header">' +
                     '<div class="rating-display">' +
                         '<span class="stars">' + stars + '</span>' +
@@ -831,6 +861,7 @@
                     '</div>' +
                     bookingInfo +
                     '<div class="feedback-text">' + (item.feedbackText || 'No feedback text') + '</div>' +
+                    harmfulWarning +
                     (item.adminResponse ? 
                         '<div class="admin-response">' +
                             '<div class="admin-response-header"><i class="fas fa-user-shield"></i> Admin Response</div>' +
@@ -843,6 +874,9 @@
                         '</button>' +
                         '<button onclick="markAsResolved(' + item.id + ')" class="btn-resolve">' +
                             '<i class="fas fa-check"></i> Resolve' +
+                        '</button>' +
+                        '<button onclick="deleteFeedback(' + item.id + ')" class="btn-delete">' +
+                            '<i class="fas fa-trash"></i> Delete' +
                         '</button>' +
                     '</div>' +
                     '<div class="status-badge status-' + (item.status || 'pending') + '">' + (item.status || 'pending').toUpperCase() + '</div>' +
@@ -896,6 +930,29 @@
             .catch(error => {
                 console.error('Error:', error);
                 alert('❌ Failed to mark as resolved');
+            });
+        }
+    }
+    
+    function deleteFeedback(feedbackId) {
+        if (confirm('Are you sure you want to delete this feedback?\n\nThis action cannot be undone and should only be used for harmful or inappropriate content.')) {
+            fetch('${pageContext.request.contextPath}/respond-feedback', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+                body: 'action=delete&feedbackId=' + feedbackId
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert('✅ Harmful feedback deleted successfully!');
+                    location.reload();
+                } else {
+                    alert('❌ Failed to delete feedback: ' + (data.message || 'Unknown error'));
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('❌ Failed to delete feedback');
             });
         }
     }

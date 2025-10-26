@@ -8,279 +8,422 @@
         return;
     }
     
-    // Load actual booking data
     String currentUser = (String) session.getAttribute("loggedInUser");
     BookingDAO bookingDAO = new BookingDAO();
     List<Booking> userBookings = bookingDAO.getBookingsByUsername(currentUser);
     
-    // Calculate stats
     int totalBookings = userBookings.size();
     double totalSpent = 0;
+    
+    // Debug information
+    System.out.println("=== PASSENGER DASHBOARD DEBUG ===");
+    System.out.println("Current User: " + currentUser);
+    System.out.println("Total Bookings Found: " + totalBookings);
+    
     for (Booking booking : userBookings) {
-        totalSpent += booking.getTotalFare();
+        double fare = booking.getTotalFare();
+        System.out.println("Booking ID: " + booking.getBookingId() + ", Total Fare: " + fare);
+        totalSpent += fare;
     }
+    
+    System.out.println("Total Spent Calculated: " + totalSpent);
+    System.out.println("===================================");
 %>
 <!DOCTYPE html>
 <html>
 <head>
-    <title>Passenger Dashboard</title>
+    <title>Passenger Dashboard - Bus Booking System</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&display=swap">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap">
     <style>
         :root {
-            --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
-            --neon-blue: linear-gradient(135deg, #00d4ff 0%, #090979 100%);
-            --neon-pink: linear-gradient(135deg, #ff0844 0%, #ffb199 100%);
-            --neon-green: linear-gradient(135deg, #00ff88 0%, #00b4db 100%);
-            --cosmic-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 25%, #f093fb 50%, #f5576c 75%, #4facfe 100%);
+            --primary: #1e40af;
+            --primary-dark: #1e3a8a;
+            --secondary: #64748b;
+            --success: #059669;
+            --warning: #d97706;
+            --danger: #dc2626;
+            --light: #f8fafc;
+            --white: #ffffff;
+            --gray-50: #f9fafb;
+            --gray-100: #f3f4f6;
+            --gray-200: #e5e7eb;
+            --gray-300: #d1d5db;
+            --gray-600: #4b5563;
+            --gray-800: #1f2937;
+            --gray-900: #111827;
         }
-        
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
         body {
-            font-family: 'Poppins', sans-serif;
-            background: var(--cosmic-gradient);
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.7)), 
+                        url('https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?ixlib=rb-4.0.3&auto=format&fit=crop&w=2070&q=80') center/cover fixed;
             min-height: 100vh;
-            animation: backgroundShift 10s ease-in-out infinite;
-        }
-        
-        @keyframes backgroundShift {
-            0%, 100% { background: var(--cosmic-gradient); }
-            25% { background: linear-gradient(135deg, #ff6b6b 0%, #feca57 25%, #48dbfb 50%, #ff9ff3 75%, #54a0ff 100%); }
-            50% { background: linear-gradient(135deg, #a29bfe 0%, #fd79a8 25%, #fdcb6e 50%, #00b894 75%, #0984e3 100%); }
-            75% { background: linear-gradient(135deg, #00cec9 0%, #55a3ff 25%, #fd79a8 50%, #fdcb6e 75%, #6c5ce7 100%); }
-        }
-        
-        .dashboard { display: flex; min-height: 100vh; }
-        
-        .sidebar {
-            width: 280px;
-            background: rgba(255, 255, 255, 0.1);
-            backdrop-filter: blur(25px);
-            position: fixed;
-            height: 100vh;
-            overflow-y: auto;
-            box-shadow: 0 8px 32px rgba(31, 38, 135, 0.37);
-            border-right: 1px solid rgba(255, 255, 255, 0.18);
-            border-radius: 0 25px 25px 0;
-        }
-        
-        .sidebar h2 {
-            padding: 2rem 1.5rem;
-            font-size: 1.4rem;
-            font-weight: 800;
-            text-align: center;
-            background: var(--neon-blue);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-            animation: titlePulse 3s ease-in-out infinite;
-        }
-        
-        @keyframes titlePulse {
-            0%, 100% { background: var(--neon-blue); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
-            50% { background: var(--neon-pink); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
-        }
-        
-        .sidebar ul { list-style: none; padding: 1rem 0; }
-        .sidebar li { margin: 0.25rem 0; }
-        
-        .sidebar a {
-            display: flex;
-            align-items: center;
-            padding: 1rem 1.5rem;
-            color: rgba(255, 255, 255, 0.8);
-            text-decoration: none;
-            border-radius: 12px;
-            margin: 0 1rem;
-            font-weight: 500;
-            transition: all 0.3s ease;
+            color: var(--gray-800);
             position: relative;
-            overflow: hidden;
         }
         
-        .sidebar a::before {
+        body::before {
             content: '';
-            position: absolute;
-            top: 0; left: -100%; width: 100%; height: 100%;
-            background: var(--neon-blue);
-            transition: all 0.3s ease;
-            z-index: -1;
-            border-radius: 12px;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(45deg, rgba(30, 64, 175, 0.1) 0%, rgba(5, 150, 105, 0.1) 100%);
+            pointer-events: none;
+            z-index: 1;
         }
         
-        .sidebar a:hover::before { left: 0; }
-        .sidebar a:hover {
-            color: white;
-            transform: translateX(8px) scale(1.02);
-            box-shadow: 0 0 25px rgba(0, 212, 255, 0.6);
+        /* Top Navigation */
+        .navbar {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--gray-200);
+            padding: 1rem 0;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
         }
-        
-        .sidebar a i { margin-right: 1rem; width: 20px; font-size: 1.1rem; }
-        
-        .main-content {
-            flex: 1;
-            margin-left: 280px;
-            min-height: 100vh;
-        }
-        
-        .header {
-            background: rgba(255, 255, 255, 0.1);
-            backdrop-filter: blur(25px);
-            padding: 2rem 2.5rem;
+
+        .nav-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.18);
-            border-radius: 0 0 2rem 2rem;
-            margin: 0 1rem 1rem 1rem;
-            border: 1px solid rgba(255, 255, 255, 0.18);
         }
-        
-        .header h1 {
-            font-size: 2.5rem;
-            font-weight: 900;
-            background: var(--cosmic-gradient);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-            animation: titleShimmer 4s ease-in-out infinite;
+
+        .nav-brand {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary);
+            text-decoration: none;
         }
-        
-        @keyframes titleShimmer {
-            0%, 100% { background: var(--cosmic-gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
-            25% { background: var(--neon-pink); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
-            50% { background: var(--neon-green); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
-            75% { background: var(--neon-blue); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+
+        .nav-menu {
+            display: flex;
+            list-style: none;
+            gap: 2rem;
+            align-items: center;
         }
-        
-        .user-info {
+
+        .nav-link {
+            color: var(--gray-600);
+            text-decoration: none;
+            font-weight: 500;
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            transition: all 0.2s;
+        }
+
+        .nav-link:hover, .nav-link.active {
+            color: var(--primary);
+            background: rgba(30, 64, 175, 0.1);
+        }
+
+        .user-menu {
             display: flex;
             align-items: center;
             gap: 1rem;
-            font-weight: 600;
-            color: white;
-            background: rgba(255, 255, 255, 0.1);
-            padding: 0.75rem 1.5rem;
-            border-radius: 50px;
-            backdrop-filter: blur(15px);
-            border: 1px solid rgba(255, 255, 255, 0.18);
         }
-        
-        .avatar {
-            width: 48px; height: 48px;
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
             border-radius: 50%;
-            background: var(--neon-blue);
+            background: var(--primary);
             display: flex;
             align-items: center;
             justify-content: center;
-            color: white;
-            font-weight: 700;
-            font-size: 1.2rem;
-            border: 2px solid rgba(255, 255, 255, 0.3);
+            color: var(--white);
+            font-weight: 600;
+        }
+
+        .user-info {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .user-name {
+            font-weight: 600;
+            color: var(--gray-800);
+        }
+
+        .user-role {
+            font-size: 0.75rem;
+            color: var(--gray-600);
+            text-transform: uppercase;
+        }
+
+        /* Main Content */
+        .main-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+            position: relative;
+            z-index: 2;
         }
         
-        .role-badge.passenger {
-            padding: 0.5rem 1rem;
-            border-radius: 25px;
-            font-size: 0.75rem;
+        .page-header {
+            margin-bottom: 2rem;
+        }
+
+        .page-title {
+            font-size: 2rem;
             font-weight: 700;
+            color: var(--white);
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .page-subtitle {
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 1.1rem;
+        }
+        
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 2rem;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 35px rgba(0, 0, 0, 0.2);
+        }
+
+        .stat-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .stat-title {
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: var(--gray-600);
             text-transform: uppercase;
-            background: var(--neon-green);
-            color: white;
+            letter-spacing: 0.05em;
+        }
+
+        .stat-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+            color: var(--white);
+        }
+
+        .stat-icon.bookings { background: var(--primary); }
+        .stat-icon.routes { background: var(--success); }
+        .stat-icon.users { background: var(--warning); }
+        .stat-icon.spent { background: var(--danger); }
+        
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--gray-900);
+            margin-bottom: 0.25rem;
+        }
+
+        .stat-change {
+            font-size: 0.875rem;
+            color: var(--success);
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+
+        /* Content Grid */
+        .content-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 2rem;
+        }
+
+        .content-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 2rem;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
             border: 1px solid rgba(255, 255, 255, 0.3);
         }
-        
-        .stats-container {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-            gap: 1.5rem;
-            padding: 2rem;
-            margin: 0 1rem;
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--gray-200);
         }
-        
-        .stat-card {
-            background: rgba(255, 255, 255, 0.1);
-            backdrop-filter: blur(25px);
-            border-radius: 20px;
-            padding: 2rem;
-            border: 1px solid rgba(255, 255, 255, 0.18);
-            transition: all 0.3s ease;
+
+        .card-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--gray-900);
+        }
+
+        .card-action {
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 0.875rem;
+        }
+
+        /* Quick Actions */
+        .quick-actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .action-btn {
             display: flex;
             align-items: center;
-            gap: 1.5rem;
-            position: relative;
-            overflow: hidden;
+            gap: 0.75rem;
+            padding: 1rem;
+            background: var(--gray-50);
+            border: 1px solid var(--gray-200);
+            border-radius: 8px;
+            text-decoration: none;
+            color: var(--gray-700);
+            font-weight: 500;
+            transition: all 0.2s;
         }
-        
-        .stat-card:hover {
-            transform: translateY(-15px) scale(1.05);
-            box-shadow: 0 20px 60px rgba(31, 38, 135, 0.5);
-            background: rgba(255, 255, 255, 0.15);
+
+        .action-btn:hover {
+            background: var(--primary);
+            color: var(--white);
+            border-color: var(--primary);
         }
-        
-        .stat-icon {
-            width: 80px; height: 80px;
-            border-radius: 20px;
+
+        .action-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 6px;
+            background: var(--primary);
+            color: var(--white);
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 2rem;
-            color: white;
-            border: 2px solid rgba(255, 255, 255, 0.2);
+            font-size: 0.875rem;
         }
-        
-        .stat-icon.bookings { background: var(--neon-pink); }
-        .stat-icon.buses { background: var(--neon-green); }
-        .stat-icon.users { background: var(--neon-blue); }
-        .stat-icon.revenue { background: linear-gradient(135deg, #fdcb6e 0%, #e17055 100%); }
-        
-        .stat-info h3 {
-            font-size: 0.9rem;
-            color: rgba(255, 255, 255, 0.8);
-            font-weight: 600;
-            margin-bottom: 0.5rem;
-            text-transform: uppercase;
+
+        /* Recent Activity */
+        .activity-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
         }
-        
-        .stat-number {
-            font-size: 2.5rem;
-            font-weight: 900;
-            background: var(--cosmic-gradient);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
+
+        .activity-item {
+            display: flex;
+            gap: 1rem;
+            padding: 1rem;
+            background: var(--gray-50);
+            border-radius: 8px;
+            border-left: 3px solid var(--primary);
         }
-        
-        .stat-trend {
+
+        .activity-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: var(--primary);
+            color: var(--white);
             display: flex;
             align-items: center;
-            gap: 0.5rem;
-            font-size: 0.8rem;
+            justify-content: center;
+            font-size: 0.875rem;
+            flex-shrink: 0;
+        }
+
+        .activity-content h4 {
             font-weight: 600;
-            padding: 0.25rem 0.75rem;
-            border-radius: 20px;
-            margin-top: 0.5rem;
-            background: rgba(0, 255, 136, 0.1);
-            color: #00ff88;
+            color: var(--gray-900);
+            margin-bottom: 0.25rem;
+        }
+
+        .activity-content p {
+            color: var(--gray-600);
+            font-size: 0.875rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .activity-time {
+            color: var(--gray-500);
+            font-size: 0.75rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .nav-menu {
+                display: none;
+            }
+            
+            .content-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .quick-actions {
+                grid-template-columns: 1fr;
+            }
+            
+            .main-content {
+                padding: 1rem;
+            }
         }
         
         .content-section {
-            margin: 2rem;
-            background: rgba(255, 255, 255, 0.1);
-            backdrop-filter: blur(25px);
-            border-radius: 20px;
+            margin: 2rem 0;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
             padding: 2rem;
-            border: 1px solid rgba(255, 255, 255, 0.18);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+            border: 1px solid rgba(255, 255, 255, 0.3);
         }
         
         .content-section h2 {
             font-size: 1.5rem;
-            font-weight: 800;
-            color: white;
+            font-weight: 700;
+            color: var(--primary-blue);
             margin-bottom: 1.5rem;
             padding-bottom: 1rem;
-            border-bottom: 2px solid rgba(255, 255, 255, 0.18);
+            border-bottom: 2px solid var(--light-gray);
         }
         
         .quick-actions {
@@ -291,42 +434,41 @@
         }
         
         .action-card {
-            background: rgba(255, 255, 255, 0.1);
-            backdrop-filter: blur(25px);
-            border-radius: 16px;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 12px;
             padding: 2rem;
-            border: 1px solid rgba(255, 255, 255, 0.18);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
             text-align: center;
             transition: all 0.3s ease;
         }
         
         .action-card:hover {
-            transform: translateY(-8px) scale(1.05);
-            background: rgba(255, 255, 255, 0.15);
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
         }
         
         .action-icon {
             width: 60px; height: 60px;
-            border-radius: 15px;
-            background: var(--neon-blue);
+            border-radius: 12px;
+            background: var(--accent-blue);
             display: flex;
             align-items: center;
             justify-content: center;
             font-size: 1.5rem;
-            color: white;
+            color: var(--white);
             margin: 0 auto 1rem;
-            border: 2px solid rgba(255, 255, 255, 0.3);
         }
         
         .action-card h3 {
             font-size: 1.2rem;
             font-weight: 700;
-            color: white;
+            color: var(--primary-blue);
             margin-bottom: 0.5rem;
         }
         
         .action-card p {
-            color: rgba(255, 255, 255, 0.8);
+            color: var(--dark-gray);
             margin-bottom: 1.5rem;
             font-size: 0.9rem;
         }
@@ -334,19 +476,17 @@
         .action-btn {
             display: inline-block;
             padding: 0.75rem 1.5rem;
-            background: var(--neon-blue);
-            color: white;
+            background: var(--accent-blue);
+            color: var(--white);
             text-decoration: none;
-            border-radius: 25px;
+            border-radius: 8px;
             font-weight: 600;
-            border: 1px solid rgba(255, 255, 255, 0.3);
             transition: all 0.3s ease;
         }
         
         .action-btn:hover {
-            transform: translateY(-3px) scale(1.08);
-            background: var(--neon-green);
-            box-shadow: 0 0 30px rgba(0, 255, 136, 0.8);
+            background: var(--primary-blue);
+            transform: translateY(-2px);
         }
         
         .activity-list {
@@ -360,16 +500,15 @@
             align-items: flex-start;
             gap: 1rem;
             padding: 1rem;
-            background: rgba(255, 255, 255, 0.1);
-            border-radius: 12px;
-            border: 1px solid rgba(255, 255, 255, 0.18);
-            backdrop-filter: blur(15px);
+            background: rgba(236, 240, 241, 0.5);
+            border-radius: 8px;
+            border-left: 4px solid var(--accent-blue);
             transition: all 0.3s ease;
         }
         
         .activity-item:hover {
-            transform: translateX(8px) scale(1.02);
-            background: rgba(255, 255, 255, 0.15);
+            background: rgba(236, 240, 241, 0.8);
+            transform: translateX(5px);
         }
         
         .activity-icon {
@@ -383,25 +522,25 @@
             border: 1px solid rgba(255, 255, 255, 0.3);
         }
         
-        .activity-icon.success { background: var(--neon-green); }
-        .activity-icon.info { background: var(--neon-blue); }
-        .activity-icon.warning { background: linear-gradient(135deg, #fdcb6e 0%, #e17055 100%); }
+        .activity-icon.success { background: var(--success-green); }
+        .activity-icon.info { background: var(--accent-blue); }
+        .activity-icon.warning { background: var(--warning-orange); }
         
         .activity-content h4 {
             font-size: 1rem;
             font-weight: 600;
-            color: white;
+            color: var(--primary-blue);
             margin-bottom: 0.25rem;
         }
         
         .activity-content p {
-            color: rgba(255, 255, 255, 0.8);
+            color: var(--dark-gray);
             font-size: 0.9rem;
             margin-bottom: 0.5rem;
         }
         
         .activity-time {
-            color: rgba(255, 255, 255, 0.6);
+            color: var(--dark-gray);
             font-size: 0.8rem;
         }
         
@@ -530,32 +669,48 @@
     </style>
 </head>
 <body>
-    <div class="dashboard">
-        <div class="sidebar">
-            <h2>Bus Booking System</h2>
-            <ul>
-                <li><a href="${pageContext.request.contextPath}/jsp/passenger-dashboard.jsp"><i class="fas fa-home"></i> Dashboard</a></li>
-                <li><a href="${pageContext.request.contextPath}/jsp/search-bus.jsp"><i class="fas fa-search"></i> Search Buses</a></li>
-                <li><a href="${pageContext.request.contextPath}/jsp/booking.jsp"><i class="fas fa-ticket-alt"></i> My Bookings</a></li>
-                <li><a href="${pageContext.request.contextPath}/jsp/feedback.jsp"><i class="fas fa-comment-alt"></i> Give Feedback</a></li>
-                <li><a href="${pageContext.request.contextPath}/jsp/my_profile.jsp"><i class="fas fa-user-circle"></i> My Profile</a></li>
-                <li><a href="${pageContext.request.contextPath}/logout"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+    <!-- Top Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="#" class="nav-brand">
+                <i class="fas fa-bus"></i>
+                BusBooking Pro
+            </a>
+            
+            <ul class="nav-menu">
+                <li><a href="${pageContext.request.contextPath}/jsp/passenger-dashboard.jsp" class="nav-link active">Dashboard</a></li>
+                <li><a href="${pageContext.request.contextPath}/jsp/search-bus.jsp" class="nav-link">Search Buses</a></li>
+                <li><a href="${pageContext.request.contextPath}/jsp/booking.jsp" class="nav-link">My Bookings</a></li>
+                <li><a href="${pageContext.request.contextPath}/jsp/message-center.jsp" class="nav-link">Messages</a></li>
+                <li><a href="${pageContext.request.contextPath}/jsp/my_profile.jsp" class="nav-link">Profile</a></li>
             </ul>
-        </div>
-        
-        <div class="main-content">
-            <div class="header">
-                <h1>Welcome Back!</h1>
-                <div class="user-info">
-                    <div class="notification-bell" onclick="toggleNotifications()">
-                        <i class="fas fa-bell"></i>
-                        <span class="notification-count" id="notificationCount" style="display: none;">0</span>
-                    </div>
-                    <div class="avatar"><%= session.getAttribute("userFullName") != null ? session.getAttribute("userFullName").toString().charAt(0) : "P" %></div>
-                    <span><%= session.getAttribute("userFullName") %></span>
-                    <span class="role-badge passenger">Passenger</span>
+            
+            <div class="user-menu">
+                <div class="notification-bell" onclick="toggleNotifications()">
+                    <i class="fas fa-bell"></i>
+                    <div id="notificationCount" class="notification-count" style="display: none;">0</div>
                 </div>
+                <div class="user-avatar">
+                    <%= session.getAttribute("userFullName") != null ? session.getAttribute("userFullName").toString().charAt(0) : "P" %>
+                </div>
+                <div class="user-info">
+                    <div class="user-name"><%= session.getAttribute("userFullName") %></div>
+                    <div class="user-role">Passenger</div>
+                </div>
+                <a href="${pageContext.request.contextPath}/logout" class="nav-link">
+                    <i class="fas fa-sign-out-alt"></i>
+                </a>
             </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Page Header -->
+        <div class="page-header">
+            <h1 class="page-title">Welcome back, <%= session.getAttribute("userFullName") %>!</h1>
+            <p class="page-subtitle">Here's what's happening with your bookings today.</p>
+        </div>
             
             <% String successMessage = (String) session.getAttribute("successMessage"); %>
             <% if (successMessage != null) { %>
@@ -565,63 +720,64 @@
                 <% session.removeAttribute("successMessage"); %>
             <% } %>
             
-            <div class="stats-container">
-                <div class="stat-card bookings">
+        <!-- Stats Grid -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-header">
+                    <div class="stat-title">My Bookings</div>
                     <div class="stat-icon bookings">
                         <i class="fas fa-ticket-alt"></i>
                     </div>
-                    <div class="stat-info">
-                        <h3>My Bookings</h3>
-                        <p class="stat-number" id="myBookings"><%= totalBookings %></p>
-                        <div class="stat-trend up">
-                            <i class="fas fa-arrow-up"></i>
-                            <span>This month</span>
-                        </div>
+                </div>
+                <div class="stat-value"><%= totalBookings %></div>
+                <div class="stat-change">
+                    <i class="fas fa-arrow-up"></i>
+                    This month
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-header">
+                    <div class="stat-title">Available Routes</div>
+                    <div class="stat-icon routes">
+                        <i class="fas fa-route"></i>
                     </div>
                 </div>
-                
-                <div class="stat-card buses">
-                    <div class="stat-icon buses">
-                        <i class="fas fa-bus"></i>
-                    </div>
-                    <div class="stat-info">
-                        <h3>Available Routes</h3>
-                        <p class="stat-number" id="availableRoutes">0</p>
-                        <div class="stat-trend up">
-                            <i class="fas fa-route"></i>
-                            <span>Active routes</span>
-                        </div>
-                    </div>
+                <div class="stat-value">12</div>
+                <div class="stat-change">
+                    <i class="fas fa-arrow-up"></i>
+                    Active routes
                 </div>
-                
-                <div class="stat-card users">
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-header">
+                    <div class="stat-title">Community</div>
                     <div class="stat-icon users">
                         <i class="fas fa-users"></i>
                     </div>
-                    <div class="stat-info">
-                        <h3>Fellow Travelers</h3>
-                        <p class="stat-number" id="totalUsers">0</p>
-                        <div class="stat-trend up">
-                            <i class="fas fa-user-friends"></i>
-                            <span>Community</span>
-                        </div>
-                    </div>
                 </div>
-                
-                <div class="stat-card revenue">
-                    <div class="stat-icon revenue">
-                        <i class="fas fa-wallet"></i>
-                    </div>
-                    <div class="stat-info">
-                        <h3>Total Spent</h3>
-                        <p class="stat-number" id="totalSpent">LKR <%= String.format("%.0f", totalSpent) %></p>
-                        <div class="stat-trend up">
-                            <i class="fas fa-wallet"></i>
-                            <span>All time</span>
-                        </div>
-                    </div>
+                <div class="stat-value">1,234</div>
+                <div class="stat-change">
+                    <i class="fas fa-arrow-up"></i>
+                    Total users
                 </div>
             </div>
+
+            <div class="stat-card">
+                <div class="stat-header">
+                    <div class="stat-title">Total Spent</div>
+                    <div class="stat-icon spent">
+                        <i class="fas fa-wallet"></i>
+                    </div>
+                </div>
+                <div class="stat-value">LKR <%= String.format("%.0f", totalSpent) %></div>
+                <div class="stat-change">
+                    <i class="fas fa-arrow-up"></i>
+                    All time
+                </div>
+            </div>
+        </div>
             
             <div class="content-section">
                 <h2>Quick Actions</h2>
@@ -646,15 +802,57 @@
                     
                     <div class="action-card">
                         <div class="action-icon">
-                            <i class="fas fa-user-edit"></i>
+                            <i class="fas fa-envelope"></i>
                         </div>
-                        <h3>My Profile</h3>
-                        <p>Manage your account and view booking history</p>
-                        <a href="${pageContext.request.contextPath}/jsp/my_profile.jsp" class="action-btn">View Profile</a>
+                        <h3>Message Center</h3>
+                        <p>View all your booking updates and notifications</p>
+                        <a href="${pageContext.request.contextPath}/jsp/message-center.jsp" class="action-btn">View Messages</a>
                     </div>
                 </div>
             </div>
             
+            <div class="content-section">
+                <h2>Booking Messages</h2>
+                <div class="activity-list" id="bookingMessages">
+                    <% if (userBookings.isEmpty()) { %>
+                        <div class="activity-item">
+                            <div class="activity-icon info">
+                                <i class="fas fa-info-circle"></i>
+                            </div>
+                            <div class="activity-content">
+                                <h4>No Booking Messages</h4>
+                                <p>You do not have any booking messages yet. Start by making your first booking!</p>
+                                <span class="activity-time">Ready to travel?</span>
+                            </div>
+                        </div>
+                    <% } else { %>
+                        <% for (int i = 0; i < Math.min(userBookings.size(), 5); i++) {
+                            Booking booking = userBookings.get(i);
+                            String statusIcon = "CONFIRMED".equals(booking.getStatus()) ? "check-circle" : 
+                                              "PENDING".equals(booking.getStatus()) ? "clock" : "times-circle";
+                            String statusClass = "CONFIRMED".equals(booking.getStatus()) ? "success" : 
+                                               "PENDING".equals(booking.getStatus()) ? "warning" : "info";
+                        %>
+                            <div class="activity-item">
+                                <div class="activity-icon <%= statusClass %>">
+                                    <i class="fas fa-<%= statusIcon %>"></i>
+                                </div>
+                                <div class="activity-content">
+                                    <h4>Booking <%= booking.getStatus() %></h4>
+                                    <p><%= booking.getRoute() %> - <%= booking.getPassengers() %> passenger(s) - LKR <%= String.format("%.2f", booking.getTotalFare()) %></p>
+                                    <span class="activity-time">Travel Date: <%= new java.text.SimpleDateFormat("MMM dd, yyyy").format(booking.getTravelDate()) %></span>
+                                </div>
+                            </div>
+                        <% } %>
+                    <% } %>
+                </div>
+            </div>
+            
+            <div class="content-section">
+                <h2>My Notifications</h2>
+                <%@ include file="includes/notifications-panel.jsp" %>
+            </div>
+
             <div class="content-section">
                 <h2>Recent Activity</h2>
                 <div class="activity-list">
@@ -698,91 +896,10 @@
     <!-- Notification Panel -->
     <div id="notificationPanel" class="notification-panel" style="display: none;">
         <div class="notification-header">
-            <h3>Feedback Responses</h3>
+            <h3>Notifications</h3>
             <button onclick="closeNotifications()" class="close-btn">&times;</button>
         </div>
         <div id="notificationList" class="notification-list">
-            <div class="loading">Loading notifications...</div>
-        </div>
-    </div>
-    
-    <script>
-        document.addEventListener('DOMContentLoaded', function() {
-            // Simulate loading stats
-            document.getElementById('myBookings').textContent = '5';
-            document.getElementById('availableRoutes').textContent = '12';
-            document.getElementById('totalUsers').textContent = '1,234';
-            document.getElementById('totalSpent').textContent = 'LKR 15,750';
-        });
-        
-        function toggleNotifications() {
-            const panel = document.getElementById('notificationPanel');
-            panel.style.display = panel.style.display === 'none' ? 'block' : 'none';
-        }
-        
-        function closeNotifications() {
-            document.getElementById('notificationPanel').style.display = 'none';
-        }
-    </script>
-</body>
-</html>tificationContent" class="notification-content">
-            <!-- Notifications will be loaded here -->
-        </div>
-    </div>
-    
-    <script>
-        // Load notifications on page load
-        document.addEventListener('DOMContentLoaded', function() {
-            loadNotifications();
-            loadDashboardStats();
-        });
-        
-        function loadNotifications() {
-            fetch('${pageContext.request.contextPath}/get-notifications')
-                .then(response => response.json())
-                .then(data => {
-                    const count = data.length;
-                    const countElement = document.getElementById('notificationCount');
-                    if (count > 0) {
-                        countElement.textContent = count;
-                        countElement.style.display = 'flex';
-                    }
-                    
-                    const content = document.getElementById('notificationContent');
-                    if (count === 0) {
-                        content.innerHTML = '<p class="no-notifications">No new notifications</p>';
-                    } else {
-                        content.innerHTML = data.map(notification => 
-                            '<div class="notification-item">' +
-                                '<h4>' + notification.feedbackSubject + '</h4>' +
-                                '<p>' + notification.adminResponse + '</p>' +
-                                '<small>Responded by: ' + notification.respondedByName + '</small>' +
-                            '</div>'
-                        ).join('');
-                    }
-                })
-                .catch(error => console.error('Error loading notifications:', error));
-        }
-        
-        function loadDashboardStats() {
-            // Simulate loading stats - replace with actual API calls
-            document.getElementById('myBookings').textContent = '5';
-            document.getElementById('availableRoutes').textContent = '12';
-            document.getElementById('totalUsers').textContent = '1,234';
-            document.getElementById('totalSpent').textContent = 'LKR 15,750';
-        }
-        
-        function toggleNotifications() {
-            const panel = document.getElementById('notificationPanel');
-            panel.style.display = panel.style.display === 'none' ? 'block' : 'none';
-        }
-        
-        function closeNotifications() {
-            document.getElementById('notificationPanel').style.display = 'none';
-        }
-    </script>
-</body>
-</html>ificationList" class="notification-list">
             <div class="loading">Loading notifications...</div>
         </div>
     </div>
@@ -887,6 +1004,9 @@
         document.addEventListener('DOMContentLoaded', function() {
             loadDashboardStats();
             loadNotifications();
+            loadBookingMessages();
+            // Auto-refresh booking messages every 10 seconds
+            setInterval(loadBookingMessages, 10000);
         });
         
         function loadDashboardStats() {
@@ -905,6 +1025,8 @@
                     loadStatsDirectly();
                 });
         }
+        
+
         
         function loadStatsDirectly() {
             // Direct JSP approach as fallback
@@ -990,6 +1112,53 @@
                 closeNotifications();
             }
         });
+        
+        function loadBookingMessages() {
+            fetch('${pageContext.request.contextPath}/get-user-bookings')
+                .then(response => response.json())
+                .then(data => {
+                    const messagesContainer = document.getElementById('bookingMessages');
+                    
+                    if (data.bookings && data.bookings.length > 0) {
+                        let html = '';
+                        data.bookings.slice(0, 5).forEach(booking => {
+                            const statusIcon = booking.status === 'CONFIRMED' ? 'check-circle' : 
+                                             booking.status === 'PENDING' ? 'clock' : 'times-circle';
+                            const statusClass = booking.status === 'CONFIRMED' ? 'success' : 
+                                              booking.status === 'PENDING' ? 'warning' : 'info';
+                            
+                            html += '<div class="activity-item">' +
+                                    '<div class="activity-icon ' + statusClass + '">' +
+                                        '<i class="fas fa-' + statusIcon + '"></i>' +
+                                    '</div>' +
+                                    '<div class="activity-content">' +
+                                        '<h4>Booking ' + booking.status + '</h4>' +
+                                        '<p>' + booking.route + ' - ' + booking.passengers + ' passenger(s) - LKR ' + parseFloat(booking.totalFare).toFixed(2) + '</p>' +
+                                        '<span class="activity-time">Travel Date: ' + new Date(booking.travelDate).toLocaleDateString() + '</span>' +
+                                    '</div>' +
+                                '</div>';
+                        });
+                        messagesContainer.innerHTML = html;
+                    } else {
+                        messagesContainer.innerHTML = '<div class="activity-item">' +
+                            '<div class="activity-icon info">' +
+                                '<i class="fas fa-info-circle"></i>' +
+                            '</div>' +
+                            '<div class="activity-content">' +
+                                '<h4>No Booking Messages</h4>' +
+                                '<p>You do not have any booking messages yet. Start by making your first booking!</p>' +
+                                '<span class="activity-time">Ready to travel?</span>' +
+                            '</div>' +
+                        '</div>';
+                    }
+                })
+                .catch(error => {
+                    console.error('Error loading booking messages:', error);
+                });
+        }
     </script>
+    
+    <%@ include file="includes/footer.jsp" %>
+
 </body>
 </html>

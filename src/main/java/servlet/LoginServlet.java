@@ -2,6 +2,7 @@ package servlet;
 
 import dao.UserDAO;
 import model.User;
+import Util.ActivityLogger;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
@@ -35,6 +36,7 @@ public class LoginServlet extends HttpServlet {
             
             if (user == null) {
                 System.out.println("❌ Login failed: User not found - " + username);
+                ActivityLogger.logLogin(request, username, false);
                 request.setAttribute("errorMessage", "Invalid username or password");
                 request.getRequestDispatcher("/jsp/login.jsp").forward(request, response);
                 return;
@@ -53,6 +55,7 @@ public class LoginServlet extends HttpServlet {
             
             if (!passwordValid) {
                 System.out.println("❌ Login failed: Incorrect password for user - " + username);
+                ActivityLogger.logLogin(request, username, false);
                 request.setAttribute("errorMessage", "Invalid username or password");
                 request.getRequestDispatcher("/jsp/login.jsp").forward(request, response);
                 return;
@@ -67,6 +70,7 @@ public class LoginServlet extends HttpServlet {
             session.setAttribute("user", user);
             
             System.out.println("✅ Login successful: " + username + " (Role: " + user.getRole() + ")");
+            ActivityLogger.logLogin(request, username, true);
             
             // Redirect based on role
             String redirectUrl;

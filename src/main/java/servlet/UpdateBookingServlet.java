@@ -6,7 +6,6 @@ import jakarta.servlet.*;
 import jakarta.servlet.http.*;
 import java.io.*;
 import java.sql.Date;
-import java.sql.Timestamp;
 import com.google.gson.Gson;
 import java.util.HashMap;
 import java.util.Map;
@@ -27,20 +26,37 @@ public class UpdateBookingServlet extends HttpServlet {
         response.setContentType("application/json");
         response.setCharacterEncoding("UTF-8");
         
-        HttpSession session = request.getSession();
-        String username = (String) session.getAttribute("loggedInUser");
-        
         Map<String, Object> result = new HashMap<>();
-        
-        if (username == null) {
-            result.put("success", false);
-            result.put("message", "User not logged in");
-            response.getWriter().write(gson.toJson(result));
-            return;
-        }
         
         try {
             String bookingIdStr = request.getParameter("bookingId");
+            String status = request.getParameter("status");
+            
+            // Check if this is a simple status update (for admin actions)
+            if (bookingIdStr != null && status != null && 
+                request.getParameter("busId") == null) {
+                
+                System.out.println("Admin status update - Booking ID: " + bookingIdStr + ", Status: " + status);
+                
+                boolean success = bookingDAO.updateBookingStatusAdmin(bookingIdStr, status);
+                
+                result.put("success", success);
+                result.put("message", success ? "Booking status updated successfully" : "Failed to update booking status");
+                response.getWriter().write(gson.toJson(result));
+                return;
+            }
+            
+            // Original full booking update logic
+            HttpSession session = request.getSession();
+            String username = (String) session.getAttribute("loggedInUser");
+            
+            if (username == null) {
+                result.put("success", false);
+                result.put("message", "User not logged in");
+                response.getWriter().write(gson.toJson(result));
+                return;
+            }
+            
             String busId = request.getParameter("busId");
             String route = request.getParameter("route");
             String travelDateStr = request.getParameter("travelDate");
@@ -48,7 +64,6 @@ public class UpdateBookingServlet extends HttpServlet {
             String seatNumbers = request.getParameter("seatNumbers");
             String contact = request.getParameter("contact");
             String totalFareStr = request.getParameter("totalFare");
-            String status = request.getParameter("status");
             
             if (bookingIdStr == null || busId == null || route == null || 
                 travelDateStr == null || passengersStr == null || 

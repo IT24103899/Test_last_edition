@@ -16,86 +16,305 @@
 <!DOCTYPE html>
 <html>
 <head>
-    <title>Admin Command Center - Premium Travel</title>
+    <title>Admin Dashboard - Bus Booking System</title>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="${pageContext.request.contextPath}/css/style.css" rel="stylesheet">
     <style>
         :root {
-            --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
-            --neon-blue: linear-gradient(135deg, #00d4ff 0%, #090979 100%);
-            --neon-pink: linear-gradient(135deg, #ff0844 0%, #ffb199 100%);
-            --neon-green: linear-gradient(135deg, #00ff88 0%, #00b4db 100%);
-            --neon-purple: linear-gradient(135deg, #a29bfe 0%, #6c5ce7 100%);
-            --neon-orange: linear-gradient(135deg, #fdcb6e 0%, #e17055 100%);
-            --cosmic-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 25%, #f093fb 50%, #f5576c 75%, #4facfe 100%);
-            --glass-bg: rgba(255, 255, 255, 0.08);
-            --glass-border: rgba(255, 255, 255, 0.12);
-            --dark-glass: rgba(0, 0, 0, 0.1);
+            --primary: #1e40af;
+            --primary-dark: #1e3a8a;
+            --secondary: #64748b;
+            --success: #059669;
+            --warning: #d97706;
+            --danger: #dc2626;
+            --light: #f8fafc;
+            --white: #ffffff;
+            --gray-50: #f9fafb;
+            --gray-100: #f3f4f6;
+            --gray-200: #e5e7eb;
+            --gray-300: #d1d5db;
+            --gray-600: #4b5563;
+            --gray-800: #1f2937;
+            --gray-900: #111827;
         }
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
         body {
-            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-            background-image: url('https://images.unsplash.com/photo-1451187580459-43490279c0fa?ixlib=rb-4.0.3&auto=format&fit=crop&w=2072&q=80');
-            background-size: cover;
-            background-position: center;
-            background-attachment: fixed;
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, rgba(30, 64, 175, 0.1) 0%, rgba(219, 234, 254, 0.3) 100%),
+                        url('https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?ixlib=rb-4.0.3&auto=format&fit=crop&w=2070&q=80') center/cover fixed;
             min-height: 100vh;
-            position: relative;
-            overflow-x: hidden;
+            color: var(--gray-800);
         }
         
-        body::before {
-            content: '';
-            position: fixed;
-            top: 0; left: 0; width: 100%; height: 100%;
-            background: linear-gradient(135deg, rgba(102, 126, 234, 0.92), rgba(118, 75, 162, 0.88), rgba(240, 147, 251, 0.85));
-            z-index: -1;
-            animation: cosmicFlow 15s ease-in-out infinite;
-        }
-        
-        @keyframes cosmicFlow {
-            0%, 100% { background: linear-gradient(135deg, rgba(102, 126, 234, 0.92), rgba(118, 75, 162, 0.88)); }
-            25% { background: linear-gradient(135deg, rgba(240, 147, 251, 0.88), rgba(245, 87, 108, 0.92)); }
-            50% { background: linear-gradient(135deg, rgba(79, 172, 254, 0.88), rgba(0, 242, 254, 0.92)); }
-            75% { background: linear-gradient(135deg, rgba(0, 255, 136, 0.88), rgba(0, 180, 219, 0.92)); }
-        }
-        
-        .dashboard {
-            display: flex;
-            min-height: 100vh;
-            position: relative;
-        }
-        
-        .sidebar {
-            width: 320px;
-            background: var(--glass-bg);
-            backdrop-filter: blur(30px);
-            border-right: 1px solid var(--glass-border);
-            position: fixed;
-            height: 100vh;
-            overflow-y: auto;
+        /* Top Navigation */
+        .navbar {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--gray-200);
+            padding: 1rem 0;
+            position: sticky;
+            top: 0;
             z-index: 1000;
-            box-shadow: 
-                0 25px 80px rgba(0, 0, 0, 0.3),
-                inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        .nav-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .nav-brand {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary);
+            text-decoration: none;
+        }
+
+        .nav-menu {
+            display: flex;
+            list-style: none;
+            gap: 1.5rem;
+            align-items: center;
+        }
+
+        .nav-link {
+            color: var(--gray-600);
+            text-decoration: none;
+            font-weight: 500;
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            transition: all 0.2s;
+            font-size: 0.9rem;
+        }
+
+        .nav-link:hover, .nav-link.active {
+            color: var(--primary);
+            background: rgba(30, 64, 175, 0.1);
+        }
+
+        .user-menu {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--white);
+            font-weight: 600;
+        }
+
+        .user-info {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .user-name {
+            font-weight: 600;
+            color: var(--gray-800);
+        }
+
+        .user-role {
+            font-size: 0.75rem;
+            color: var(--gray-600);
+            text-transform: uppercase;
+        }
+
+        /* Main Content */
+        .main-content {
+            width: 100%;
+            max-width: none;
+            margin: 0;
+            padding: 2rem 3rem;
         }
         
-        .sidebar-header {
-            padding: 2.5rem 2rem;
-            border-bottom: 1px solid var(--glass-border);
-            background: rgba(255, 255, 255, 0.05);
-            position: relative;
-            overflow: hidden;
+        .page-header {
+            margin-bottom: 2rem;
         }
-        
-        .sidebar-header::before {
-            content: '';
-            position: absolute;
-            top: 0; left: 0; right: 0;
-            height: 3px;
-            background: var(--cosmic-gradient);
-            animation: headerGlow 4s ease-in-out infinite;
+
+        .page-title {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--gray-900);
+            margin-bottom: 0.5rem;
+        }
+
+        .page-subtitle {
+            color: var(--gray-600);
+            font-size: 1.1rem;
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 2rem;
+            margin-bottom: 3rem;
+            width: 100%;
+        }
+
+        .stat-card {
+            background: var(--white);
+            border-radius: 16px;
+            padding: 2rem;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            border: 1px solid var(--gray-200);
+            transition: all 0.3s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .stat-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .stat-title {
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: var(--gray-600);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .stat-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+            color: var(--white);
+        }
+
+        .stat-icon.users { background: var(--primary); }
+        .stat-icon.buses { background: var(--success); }
+        .stat-icon.schedules { background: var(--warning); }
+        .stat-icon.revenue { background: var(--danger); }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--gray-900);
+            margin-bottom: 0.25rem;
+        }
+
+        .stat-change {
+            font-size: 0.875rem;
+            color: var(--success);
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+
+        /* Content Grid */
+        .content-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 2rem;
+        }
+
+        .content-card {
+            background: var(--white);
+            border-radius: 16px;
+            padding: 2.5rem;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            border: 1px solid var(--gray-200);
+            width: 100%;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--gray-200);
+        }
+
+        .card-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--gray-900);
+        }
+
+        /* Quick Actions */
+        .quick-actions {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 2rem;
+            width: 100%;
+        }
+
+        .action-btn {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 2rem;
+            background: var(--gray-50);
+            border: 1px solid var(--gray-200);
+            border-radius: 12px;
+            text-decoration: none;
+            color: var(--gray-700);
+            font-weight: 500;
+            transition: all 0.3s;
+            min-height: 100px;
+            width: 100%;
+        }
+
+        .action-btn:hover {
+            background: var(--primary);
+            color: var(--white);
+            border-color: var(--primary);
+        }
+
+        .action-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 6px;
+            background: var(--primary);
+            color: var(--white);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.875rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .nav-menu {
+                display: none;
+            }
+            
+            .main-content {
+                padding: 1rem;
+            }
         }
         
         @keyframes headerGlow {
@@ -103,99 +322,12 @@
             50% { opacity: 0.7; }
         }
         
-        .sidebar h2 {
-            color: white;
-            font-size: 1.6rem;
-            font-weight: 800;
-            text-shadow: 0 2px 20px rgba(0, 0, 0, 0.5);
-            display: flex;
-            align-items: center;
-            gap: 0.75rem;
-        }
-        
-        .sidebar h2 i {
-            font-size: 2rem;
-            background: var(--neon-blue);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-            animation: iconPulse 3s ease-in-out infinite;
-        }
-        
         @keyframes iconPulse {
             0%, 100% { transform: scale(1); }
             50% { transform: scale(1.1); }
         }
         
-        .sidebar ul {
-            list-style: none;
-            padding: 1.5rem 0;
-        }
-        
-        .sidebar li {
-            margin: 0.5rem 1.5rem;
-        }
-        
-        .sidebar a {
-            display: flex;
-            align-items: center;
-            padding: 1rem 1.5rem;
-            color: rgba(255, 255, 255, 0.85);
-            text-decoration: none;
-            border-radius: 15px;
-            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-            font-weight: 600;
-            font-size: 0.95rem;
-            position: relative;
-            overflow: hidden;
-            margin-bottom: 0.25rem;
-        }
-        
-        .sidebar a::before {
-            content: '';
-            position: absolute;
-            top: 0; left: -100%; width: 100%; height: 100%;
-            background: var(--neon-blue);
-            transition: all 0.4s ease;
-            z-index: -1;
-            border-radius: 15px;
-        }
-        
-        .sidebar a:hover::before,
-        .sidebar a.active::before {
-            left: 0;
-        }
-        
-        .sidebar a:hover,
-        .sidebar a.active {
-            color: white;
-            transform: translateX(10px) scale(1.02);
-            box-shadow: 
-                0 15px 40px rgba(0, 212, 255, 0.4),
-                0 0 30px rgba(0, 212, 255, 0.3);
-            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
-        }
-        
-        .sidebar a i {
-            margin-right: 1rem;
-            width: 24px;
-            font-size: 1.1rem;
-            text-align: center;
-            transition: all 0.3s ease;
-        }
-        
-        .sidebar a:hover i {
-            transform: scale(1.2) rotate(5deg);
-            filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.6));
-        }
-        
-        .main-content {
-            flex: 1;
-            margin-left: 320px;
-            padding: 2rem;
-            overflow-y: auto;
-            min-height: 100vh;
-        }
+
         
         .header {
             background: var(--glass-bg);
@@ -599,39 +731,20 @@
             text-shadow: 0 1px 5px rgba(0, 0, 0, 0.3);
         }
         
-        @media (max-width: 1024px) {
-            .sidebar {
-                width: 280px;
-            }
-            
-            .main-content {
-                margin-left: 280px;
-            }
-        }
-        
         @media (max-width: 768px) {
-            .sidebar {
-                width: 100%;
-                position: relative;
-                height: auto;
+            .nav-menu {
+                display: none;
             }
             
             .main-content {
-                margin-left: 0;
                 padding: 1rem;
-            }
-            
-            .header {
-                flex-direction: column;
-                gap: 1rem;
-                text-align: center;
             }
             
             .stats-grid {
                 grid-template-columns: 1fr;
             }
             
-            .actions-grid {
+            .quick-actions {
                 grid-template-columns: 1fr;
             }
         }
@@ -659,139 +772,210 @@
     </style>
 </head>
 <body>
-    <div class="dashboard">
-        <div class="sidebar">
-            <div class="sidebar-header">
-                <h2><i class="fas fa-rocket"></i> Command Center</h2>
-            </div>
-            <ul>
-                <li><a href="${pageContext.request.contextPath}/jsp/admin-dashboard.jsp" class="active"><i class="fas fa-chart-pie"></i> Dashboard</a></li>
-                <li><a href="${pageContext.request.contextPath}/jsp/user-management.jsp"><i class="fas fa-users-cog"></i> User Management</a></li>
-                <li><a href="${pageContext.request.contextPath}/jsp/bus-info.jsp"><i class="fas fa-bus-alt"></i> Fleet Management</a></li>
-                <li><a href="${pageContext.request.contextPath}/jsp/schedule-management.jsp"><i class="fas fa-route"></i> Route Planning</a></li>
-                <li><a href="${pageContext.request.contextPath}/jsp/admin-feedback.jsp"><i class="fas fa-comment-dots"></i> Feedback Center</a></li>
-                <li><a href="${pageContext.request.contextPath}/jsp/booking-analytics.jsp"><i class="fas fa-clipboard-list"></i> Booking Analytics</a></li>
-                <li><a href="${pageContext.request.contextPath}/jsp/reports-insights.jsp"><i class="fas fa-chart-line"></i> Reports & Insights</a></li>
-                <li><a href="${pageContext.request.contextPath}/jsp/system-settings.jsp"><i class="fas fa-cog"></i> System Settings</a></li>
-            </ul>
-        </div>
-        
-        <div class="main-content">
-            <div class="header">
-                <h1><i class="fas fa-satellite-dish"></i> Command Center</h1>
-                <div class="user-info">
-                    <div class="user-avatar">
-                        <i class="fas fa-user-astronaut"></i>
-                    </div>
-                    <div class="user-details">
-                        <span>Welcome, <%= session.getAttribute("userFullName") %></span>
-                        <span class="role-badge">System Administrator</span>
-                    </div>
-                    <a href="${pageContext.request.contextPath}/logout" class="logout-btn">
-                        <i class="fas fa-power-off"></i> Logout
-                    </a>
-                </div>
-            </div>
+    <!-- Top Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="#" class="nav-brand">
+                <i class="fas fa-shield-alt"></i>
+                Admin Control Panel
+            </a>
             
-            <div class="stats-grid">
-                <div class="stat-card">
-                    <div class="stat-header">
-                        <div class="stat-icon users">
-                            <i class="fas fa-users-cog"></i>
-                        </div>
-                    </div>
-                    <div class="stat-number"><%= stats.get("totalUsers") != null ? stats.get("totalUsers") : 0 %></div>
-                    <div class="stat-label">Total Users</div>
-                    <div class="stat-trend">
+            <ul class="nav-menu">
+                <li><a href="${pageContext.request.contextPath}/jsp/admin-dashboard.jsp" class="nav-link active">Dashboard</a></li>
+                <li><a href="${pageContext.request.contextPath}/jsp/user-management.jsp" class="nav-link">Users</a></li>
+                <li><a href="${pageContext.request.contextPath}/jsp/bus-info.jsp" class="nav-link">Fleet</a></li>
+                <li><a href="${pageContext.request.contextPath}/jsp/schedule-management.jsp" class="nav-link">Routes</a></li>
+                <li><a href="${pageContext.request.contextPath}/jsp/booking-manager.jsp" class="nav-link">Bookings</a></li>
+                <li><a href="${pageContext.request.contextPath}/jsp/admin-feedback.jsp" class="nav-link">Feedback</a></li>
+                <li><a href="${pageContext.request.contextPath}/fleet-tracking" class="nav-link">Tracking</a></li>
+                <li><a href="${pageContext.request.contextPath}/activity-logs" class="nav-link">Logs</a></li>
+            </ul>
+            
+            <div class="user-menu">
+                <div class="user-avatar">
+                    <%= session.getAttribute("userFullName") != null ? session.getAttribute("userFullName").toString().charAt(0) : "A" %>
+                </div>
+                <div class="user-info">
+                    <div class="user-name"><%= session.getAttribute("userFullName") %></div>
+                    <div class="user-role">Administrator</div>
+                </div>
+                <a href="${pageContext.request.contextPath}/logout" class="nav-link">
+                    <i class="fas fa-sign-out-alt"></i>
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Page Header -->
+        <div class="page-header">
+            <h1 class="page-title">Admin Dashboard</h1>
+            <p class="page-subtitle">System overview and management controls</p>
+        </div>
+            
+        <!-- Stats Grid -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-header">
+                    <div class="stat-title">Total Users</div>
+                    <div class="stat-icon users">
                         <i class="fas fa-users"></i>
-                        <span>System registered</span>
                     </div>
                 </div>
-                
-                <div class="stat-card">
-                    <div class="stat-header">
-                        <div class="stat-icon buses">
-                            <i class="fas fa-shuttle-van"></i>
-                        </div>
-                    </div>
-                    <div class="stat-number"><%= stats.get("totalBuses") != null ? stats.get("totalBuses") : 0 %></div>
-                    <div class="stat-label">Fleet Vehicles</div>
-                    <div class="stat-trend">
-                        <i class="fas fa-check-circle"></i>
-                        <span><%= stats.get("activeBuses") != null ? stats.get("activeBuses") : 0 %> operational</span>
+                <div class="stat-value"><%= stats.get("totalUsers") != null ? stats.get("totalUsers") : 0 %></div>
+                <div class="stat-change">
+                    <i class="fas fa-arrow-up"></i>
+                    System registered
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-header">
+                    <div class="stat-title">Fleet Vehicles</div>
+                    <div class="stat-icon buses">
+                        <i class="fas fa-bus"></i>
                     </div>
                 </div>
-                
-                <div class="stat-card">
-                    <div class="stat-header">
-                        <div class="stat-icon schedules">
-                            <i class="fas fa-map-marked-alt"></i>
-                        </div>
-                    </div>
-                    <div class="stat-number"><%= stats.get("totalSchedules") != null ? stats.get("totalSchedules") : 0 %></div>
-                    <div class="stat-label">Active Routes</div>
-                    <div class="stat-trend">
+                <div class="stat-value"><%= stats.get("totalBuses") != null ? stats.get("totalBuses") : 0 %></div>
+                <div class="stat-change">
+                    <i class="fas fa-check-circle"></i>
+                    <%= stats.get("activeBuses") != null ? stats.get("activeBuses") : 0 %> operational
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-header">
+                    <div class="stat-title">Active Routes</div>
+                    <div class="stat-icon schedules">
                         <i class="fas fa-route"></i>
-                        <span>Scheduled routes</span>
                     </div>
                 </div>
-                
-                <div class="stat-card">
-                    <div class="stat-header">
-                        <div class="stat-icon revenue">
+                <div class="stat-value"><%= stats.get("totalSchedules") != null ? stats.get("totalSchedules") : 0 %></div>
+                <div class="stat-change">
+                    <i class="fas fa-map-marked-alt"></i>
+                    Scheduled routes
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-header">
+                    <div class="stat-title">Total Bookings</div>
+                    <div class="stat-icon revenue">
+                        <i class="fas fa-ticket-alt"></i>
+                    </div>
+                </div>
+                <div class="stat-value"><%= totalBookings %></div>
+                <div class="stat-change">
+                    <i class="fas fa-chart-line"></i>
+                    All time bookings
+                </div>
+            </div>
+        </div>
+            
+        <!-- Content Grid -->
+        <div class="content-grid">
+            <!-- Quick Actions -->
+            <div class="content-card">
+                <div class="card-header">
+                    <h2 class="card-title">Quick Actions</h2>
+                </div>
+                <div class="quick-actions">
+                    <a href="${pageContext.request.contextPath}/jsp/user-management.jsp" class="action-btn">
+                        <div class="action-icon">
+                            <i class="fas fa-users"></i>
+                        </div>
+                        <div>
+                            <div>User Management</div>
+                            <small>Manage passenger accounts</small>
+                        </div>
+                    </a>
+                    
+                    <a href="${pageContext.request.contextPath}/jsp/bus-info.jsp" class="action-btn">
+                        <div class="action-icon">
+                            <i class="fas fa-bus"></i>
+                        </div>
+                        <div>
+                            <div>Fleet Management</div>
+                            <small>Monitor vehicle operations</small>
+                        </div>
+                    </a>
+                    
+                    <a href="${pageContext.request.contextPath}/jsp/schedule-management.jsp" class="action-btn">
+                        <div class="action-icon">
+                            <i class="fas fa-route"></i>
+                        </div>
+                        <div>
+                            <div>Route Planning</div>
+                            <small>Optimize schedules</small>
+                        </div>
+                    </a>
+                    
+                    <a href="${pageContext.request.contextPath}/jsp/booking-manager.jsp" class="action-btn">
+                        <div class="action-icon">
                             <i class="fas fa-ticket-alt"></i>
                         </div>
-                    </div>
-                    <div class="stat-number"><%= totalBookings %></div>
-                    <div class="stat-label">Total Bookings</div>
-                    <div class="stat-trend">
-                        <i class="fas fa-chart-line"></i>
-                        <span>All time bookings</span>
-                    </div>
-                </div>
-            </div>
-            
-            <div class="quick-actions">
-                <h2><i class="fas fa-rocket"></i> Mission Control</h2>
-                <div class="actions-grid">
-                    <a href="${pageContext.request.contextPath}/jsp/user-management.jsp" class="action-card">
-                        <i class="fas fa-users-gear"></i>
-                        <h3>User Operations</h3>
-                        <p>Manage passenger accounts and permissions</p>
+                        <div>
+                            <div>Booking Manager</div>
+                            <small>Dynamic pricing control</small>
+                        </div>
                     </a>
                     
-                    <a href="${pageContext.request.contextPath}/jsp/bus-info.jsp" class="action-card">
-                        <i class="fas fa-truck-monster"></i>
-                        <h3>Fleet Command</h3>
-                        <p>Monitor and control vehicle operations</p>
+                    <a href="${pageContext.request.contextPath}/jsp/admin-feedback.jsp" class="action-btn">
+                        <div class="action-icon">
+                            <i class="fas fa-comment-dots"></i>
+                        </div>
+                        <div>
+                            <div>Feedback Center</div>
+                            <small>Customer support</small>
+                        </div>
                     </a>
                     
-                    <a href="${pageContext.request.contextPath}/schedule-management" class="action-card">
-                        <i class="fas fa-satellite"></i>
-                        <h3>Route Intelligence</h3>
-                        <p>Optimize schedules and route planning</p>
+                    <a href="${pageContext.request.contextPath}/fleet-tracking" class="action-btn">
+                        <div class="action-icon">
+                            <i class="fas fa-map-marker-alt"></i>
+                        </div>
+                        <div>
+                            <div>Fleet Tracking</div>
+                            <small>Real-time GPS monitoring</small>
+                        </div>
                     </a>
                     
-                    <a href="${pageContext.request.contextPath}/jsp/booking-analytics.jsp" class="action-card">
-                        <i class="fas fa-chart-network"></i>
-                        <h3>Booking Analytics</h3>
-                        <p>Comprehensive booking data and insights</p>
+                    <a href="${pageContext.request.contextPath}/activity-logs" class="action-btn">
+                        <div class="action-icon">
+                            <i class="fas fa-history"></i>
+                        </div>
+                        <div>
+                            <div>Activity Logs</div>
+                            <small>System audit trail</small>
+                        </div>
                     </a>
                     
-                    <a href="${pageContext.request.contextPath}/jsp/admin-feedback.jsp" class="action-card">
-                        <i class="fas fa-headset"></i>
-                        <h3>Support Center</h3>
-                        <p>Customer feedback and support management</p>
+                    <a href="${pageContext.request.contextPath}/maintenance" class="action-btn">
+                        <div class="action-icon">
+                            <i class="fas fa-tools"></i>
+                        </div>
+                        <div>
+                            <div>Maintenance</div>
+                            <small>Vehicle service tracking</small>
+                        </div>
                     </a>
                     
-                    <a href="${pageContext.request.contextPath}/maintenance" class="action-card">
-                        <i class="fas fa-tools"></i>
-                        <h3>Maintenance Bay</h3>
-                        <p>Vehicle maintenance and service tracking</p>
+                    <a href="${pageContext.request.contextPath}/jsp/route-optimization.jsp" class="action-btn">
+                        <div class="action-icon">
+                            <i class="fas fa-route"></i>
+                        </div>
+                        <div>
+                            <div>Route Optimization</div>
+                            <small>AI-powered route planning</small>
+                        </div>
                     </a>
                 </div>
             </div>
         </div>
-    </div>
+    </main>
+
+    <%@ include file="includes/footer.jsp" %>
+
 </body>
 </html>

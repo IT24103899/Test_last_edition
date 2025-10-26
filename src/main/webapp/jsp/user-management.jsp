@@ -14,49 +14,207 @@
 <!DOCTYPE html>
 <html>
 <head>
-    <title>User Operations Center - Premium Travel</title>
+    <title>User Management - Admin Dashboard</title>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <%@ include file="includes/admin-styles.jsp" %>
     <style>
         :root {
-            --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
-            --neon-blue: linear-gradient(135deg, #00d4ff 0%, #090979 100%);
-            --neon-pink: linear-gradient(135deg, #ff0844 0%, #ffb199 100%);
-            --neon-green: linear-gradient(135deg, #00ff88 0%, #00b4db 100%);
-            --neon-purple: linear-gradient(135deg, #a29bfe 0%, #6c5ce7 100%);
-            --neon-orange: linear-gradient(135deg, #fdcb6e 0%, #e17055 100%);
-            --cosmic-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 25%, #f093fb 50%, #f5576c 75%, #4facfe 100%);
-            --glass-bg: rgba(255, 255, 255, 0.08);
-            --glass-border: rgba(255, 255, 255, 0.12);
+            --primary: #4299e1;
+            --primary-dark: #3182ce;
+            --secondary: #718096;
+            --success: #48bb78;
+            --warning: #ed8936;
+            --danger: #f56565;
+            --white: #ffffff;
+            --gray-50: #f7fafc;
+            --gray-100: #edf2f7;
+            --gray-200: #e2e8f0;
+            --gray-300: #cbd5e0;
+            --gray-600: #718096;
+            --gray-800: #2d3748;
+            --glass-bg: rgba(255, 255, 255, 0.9);
+            --glass-border: rgba(255, 255, 255, 0.2);
         }
         * { margin: 0; padding: 0; box-sizing: border-box; }
 
         body {
             font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-            background-image: url('https://images.unsplash.com/photo-1560472354-b33ff0c44a43?ixlib=rb-4.0.3&auto=format&fit=crop&w=2126&q=80');
-            background-size: cover;
-            background-position: center;
-            background-attachment: fixed;
+            background: linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.7)), 
+                        url('https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?ixlib=rb-4.0.3&auto=format&fit=crop&w=2070&q=80') center/cover fixed;
             min-height: 100vh;
+            color: #2d3748;
             position: relative;
-            overflow-x: hidden;
         }
         
         body::before {
             content: '';
             position: fixed;
-            top: 0; left: 0; width: 100%; height: 100%;
-            background: linear-gradient(135deg, rgba(102, 126, 234, 0.9), rgba(118, 75, 162, 0.85), rgba(240, 147, 251, 0.8));
-            z-index: -1;
-            animation: cosmicFlow 12s ease-in-out infinite;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(45deg, rgba(74, 144, 226, 0.1) 0%, rgba(80, 200, 120, 0.1) 100%);
+            pointer-events: none;
+            z-index: 1;
         }
         
-        @keyframes cosmicFlow {
-            0%, 100% { background: linear-gradient(135deg, rgba(102, 126, 234, 0.9), rgba(118, 75, 162, 0.85)); }
-            25% { background: linear-gradient(135deg, rgba(240, 147, 251, 0.85), rgba(245, 87, 108, 0.9)); }
-            50% { background: linear-gradient(135deg, rgba(79, 172, 254, 0.85), rgba(0, 242, 254, 0.9)); }
-            75% { background: linear-gradient(135deg, rgba(0, 255, 136, 0.85), rgba(0, 180, 219, 0.9)); }
+        /* Navbar Styles */
+        .navbar {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--gray-200);
+            padding: 1rem 0;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
         }
+        
+        .nav-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .nav-brand {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary);
+            text-decoration: none;
+        }
+        
+        .nav-menu {
+            display: flex;
+            list-style: none;
+            gap: 1.5rem;
+            align-items: center;
+        }
+        
+        .nav-link {
+            color: var(--gray-600);
+            text-decoration: none;
+            font-weight: 500;
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            transition: all 0.2s;
+            font-size: 0.9rem;
+        }
+        
+        .nav-link:hover, .nav-link.active {
+            color: var(--primary);
+            background: rgba(30, 64, 175, 0.1);
+        }
+        
+        .user-menu {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--white);
+            font-weight: 600;
+        }
+        
+        .user-info {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .user-name {
+            font-weight: 600;
+            color: var(--gray-800);
+        }
+        
+        .user-role {
+            font-size: 0.75rem;
+            color: var(--gray-600);
+            text-transform: uppercase;
+        }
+        
+        .btn {
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 500;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: all 0.2s;
+            font-size: 0.875rem;
+            color: #0abde3;
+
+        }
+        
+        .btn-sm {
+            padding: 0.375rem 0.75rem;
+            font-size: 0.75rem;
+        }
+        
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+        
+        .btn-danger:hover {
+            background: #dc2626;
+        }
+        
+        .decorative-element {
+            position: fixed;
+            border-radius: 50%;
+            background: linear-gradient(45deg, rgba(74, 144, 226, 0.15), rgba(80, 200, 120, 0.15));
+            animation: float 8s ease-in-out infinite;
+            pointer-events: none;
+            z-index: 1;
+        }
+        
+        .decorative-element:nth-child(1) {
+            width: 120px;
+            height: 120px;
+            top: 15%;
+            right: 10%;
+            animation-delay: 0s;
+        }
+        
+        .decorative-element:nth-child(2) {
+            width: 80px;
+            height: 80px;
+            bottom: 25%;
+            left: 8%;
+            animation-delay: 3s;
+        }
+        
+        .decorative-element:nth-child(3) {
+            width: 100px;
+            height: 100px;
+            top: 60%;
+            right: 5%;
+            animation-delay: 6s;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); opacity: 0.7; }
+            50% { transform: translateY(-30px) rotate(180deg); opacity: 1; }
+        }
+        
+
 
         .dashboard {
             display: flex;
@@ -64,19 +222,7 @@
             position: relative;
         }
 
-        .sidebar {
-            width: 320px;
-            background: var(--glass-bg);
-            backdrop-filter: blur(30px);
-            border-right: 1px solid var(--glass-border);
-            position: fixed;
-            height: 100vh;
-            overflow-y: auto;
-            z-index: 1000;
-            box-shadow: 
-                0 25px 80px rgba(0, 0, 0, 0.3),
-                inset 0 1px 0 rgba(255, 255, 255, 0.1);
-        }
+
 
         .sidebar-header {
             padding: 2.5rem 2rem;
@@ -177,11 +323,13 @@
         }
 
         .main-content {
-            flex: 1;
-            margin-left: 320px;
+            width: 100%;
+            max-width: 1400px;
+            margin: 0 auto;
             padding: 2rem;
-            overflow-y: auto;
             min-height: 100vh;
+            position: relative;
+            z-index: 2;
         }
 
         .header {
@@ -304,19 +452,13 @@
         }
 
         .stat-card {
-            background: var(--glass-bg);
-            backdrop-filter: blur(30px);
-            border-radius: 20px;
+            background: var(--white);
+            border-radius: 12px;
             padding: 2rem;
-            box-shadow: 
-                0 25px 80px rgba(0, 0, 0, 0.2),
-                inset 0 1px 0 rgba(255, 255, 255, 0.1);
-            border: 1px solid var(--glass-border);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            border: 1px solid var(--gray-200);
             text-align: center;
-            position: relative;
-            overflow: hidden;
-            transition: all 0.4s ease;
-            cursor: pointer;
+            transition: all 0.3s ease;
         }
         
         .stat-card:hover {
@@ -376,17 +518,30 @@
         }
 
         .actions-section {
-            background: var(--glass-bg);
-            backdrop-filter: blur(30px);
-            border-radius: 25px;
-            padding: 2.5rem;
-            box-shadow: 
-                0 25px 80px rgba(0, 0, 0, 0.2),
-                inset 0 1px 0 rgba(255, 255, 255, 0.1);
-            border: 1px solid var(--glass-border);
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(15px);
+            border-radius: 15px;
+            padding: 2rem;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.15);
+            border: 1px solid rgba(255, 255, 255, 0.3);
             margin-bottom: 2rem;
             position: relative;
             overflow: hidden;
+        }
+        
+        .actions-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(74, 144, 226, 0.05), transparent);
+            transition: left 0.8s;
+        }
+        
+        .actions-section:hover::before {
+            left: 100%;
         }
 
         .actions-section::before {
@@ -406,10 +561,9 @@
         }
 
         .actions-header h2 {
-            color: white;
+            color: var(--gray-800);
             font-size: 1.8rem;
             font-weight: 800;
-            text-shadow: 0 2px 15px rgba(0, 0, 0, 0.3);
             display: flex;
             align-items: center;
             gap: 0.75rem;
@@ -423,26 +577,23 @@
         }
 
         .add-user-btn {
-            background: var(--neon-blue);
+            background: var(--primary);
             color: white;
             border: none;
             padding: 1rem 2rem;
-            border-radius: 25px;
-            font-weight: 700;
+            border-radius: 8px;
+            font-weight: 600;
             cursor: pointer;
             transition: all 0.3s ease;
             display: flex;
             align-items: center;
             gap: 0.75rem;
             font-size: 1rem;
-            box-shadow: 0 0 25px rgba(0, 212, 255, 0.4);
-            border: 1px solid rgba(255, 255, 255, 0.2);
         }
 
         .add-user-btn:hover {
-            transform: translateY(-3px) scale(1.05);
-            box-shadow: 0 15px 40px rgba(0, 212, 255, 0.6);
-            background: var(--neon-green);
+            background: var(--primary-dark);
+            transform: translateY(-2px);
         }
 
         .search-filter {
@@ -525,46 +676,31 @@
         }
         
         .user-card {
-            background: linear-gradient(145deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.02));
-            backdrop-filter: blur(40px);
-            border-radius: 18px;
-            padding: 1rem;
-            border: 2px solid transparent;
-            background-clip: padding-box;
+            background: linear-gradient(135deg, #e3f0ff 0%, #f8faff 100%);
+            border-radius: 16px;
+            padding: 1.2rem 1rem 1rem 1rem;
+            box-shadow: 0 6px 24px rgba(67, 97, 238, 0.08);
+            border: 1px solid #e0e7ef;
+            text-align: center;
+            color: #222;
+            transition: box-shadow 0.3s, transform 0.3s;
             position: relative;
+            margin-bottom: 1.2rem;
             overflow: hidden;
-            transition: all 0.6s cubic-bezier(0.23, 1, 0.32, 1);
-            cursor: pointer;
-            box-shadow: 
-                0 10px 30px rgba(0, 0, 0, 0.15),
-                inset 0 1px 0 rgba(255, 255, 255, 0.1),
-                0 0 0 1px rgba(255, 255, 255, 0.05);
         }
         
         .user-card::before {
             content: '';
             position: absolute;
-            top: 0; left: 0; right: 0; bottom: 0;
-            background: conic-gradient(from 0deg, transparent, var(--neon-blue), transparent, var(--neon-pink), transparent);
-            border-radius: 28px;
-            padding: 2px;
-            mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-            mask-composite: xor;
-            -webkit-mask-composite: xor;
-            animation: holographicBorder 4s linear infinite;
-            opacity: 0;
-            transition: opacity 0.6s ease;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(74, 144, 226, 0.1), transparent);
+            transition: left 0.5s;
         }
         
-        .user-card::after {
-            content: '';
-            position: absolute;
-            top: -50%; left: -50%; width: 200%; height: 200%;
-            background: radial-gradient(circle, rgba(255, 255, 255, 0.1) 0%, transparent 70%);
-            transform: scale(0);
-            transition: transform 0.6s ease;
-            pointer-events: none;
-        }
+
         
         .user-card.admin {
             border-image: linear-gradient(145deg, rgba(255, 8, 68, 0.3), rgba(255, 177, 153, 0.2)) 1;
@@ -579,12 +715,12 @@
         }
         
         .user-card:hover {
-            transform: translateY(-15px) rotateX(5deg) rotateY(5deg) scale(1.03);
-            box-shadow: 
-                0 40px 120px rgba(0, 0, 0, 0.25),
-                0 0 80px rgba(255, 255, 255, 0.1),
-                inset 0 1px 0 rgba(255, 255, 255, 0.2);
-            background: linear-gradient(145deg, rgba(255, 255, 255, 0.15), rgba(255, 255, 255, 0.05));
+            box-shadow: 0 12px 32px rgba(67, 97, 238, 0.18);
+            transform: translateY(-4px) scale(1.03);
+        }
+        
+        .user-card:hover::before {
+            left: 100%;
         }
         
         .user-card:hover::before {
@@ -601,72 +737,33 @@
         }
         
         .user-avatar {
-            width: 50px;
-            height: 50px;
+            width: 54px;
+            height: 54px;
             border-radius: 50%;
-            background: var(--neon-blue);
+            background: linear-gradient(135deg, #4299e1 0%, #3182ce 100%);
+            color: #fff;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 1.3rem;
-            color: white;
-            margin: 0 auto 1rem;
-            border: 2px solid transparent;
-            background-clip: padding-box;
-            position: relative;
-            overflow: hidden;
-            transition: all 0.6s cubic-bezier(0.23, 1, 0.32, 1);
-        }
-        
-        .user-avatar::before {
-            content: '';
-            position: absolute;
-            top: -4px; left: -4px; right: -4px; bottom: -4px;
-            background: conic-gradient(from 0deg, var(--neon-blue), var(--neon-pink), var(--neon-green), var(--neon-blue));
-            border-radius: 50%;
-            z-index: -1;
-            animation: avatarRotate 3s linear infinite;
-        }
-        
-        .user-avatar::after {
-            content: '';
-            position: absolute;
-            top: 50%; left: 50%;
-            width: 120%; height: 120%;
-            background: radial-gradient(circle, rgba(255, 255, 255, 0.2) 0%, transparent 70%);
-            transform: translate(-50%, -50%) scale(0);
-            border-radius: 50%;
-            transition: transform 0.4s ease;
-            pointer-events: none;
+            font-size: 2rem;
+            margin: 0 auto 0.7rem auto;
+            box-shadow: 0 2px 8px rgba(67, 97, 238, 0.12);
         }
         
         .user-avatar.admin {
-            background: linear-gradient(145deg, #ff0844, #ff6b9d);
-            box-shadow: 
-                0 0 40px rgba(255, 8, 68, 0.6),
-                inset 0 2px 10px rgba(255, 255, 255, 0.2);
+            background: gold;
         }
         
         .user-avatar.passenger {
-            background: linear-gradient(145deg, #00d4ff, #4facfe);
-            box-shadow: 
-                0 0 40px rgba(0, 212, 255, 0.6),
-                inset 0 2px 10px rgba(255, 255, 255, 0.2);
+            background: var(--primary);
         }
         
         .user-avatar.staff {
-            background: linear-gradient(145deg, #00ff88, #00d4aa);
-            box-shadow: 
-                0 0 40px rgba(0, 255, 136, 0.6),
-                inset 0 2px 10px rgba(255, 255, 255, 0.2);
+            background: var(--success);
         }
         
         .user-card:hover .user-avatar {
-            transform: scale(1.1) rotateY(15deg);
-        }
-        
-        .user-card:hover .user-avatar::after {
-            transform: translate(-50%, -50%) scale(1);
+            transform: scale(1.1);
         }
         
         @keyframes avatarRotate {
@@ -675,22 +772,16 @@
         }
         
         .user-info {
-            text-align: center;
-            margin-bottom: 1rem;
+            margin-bottom: 0.5rem;
             position: relative;
         }
         
         .user-name {
             font-size: 0.95rem;
             font-weight: 700;
-            background: linear-gradient(145deg, #ffffff, #e0e0e0);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
+            color: var(--gray-800);
             margin-bottom: 0.4rem;
-            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
             letter-spacing: 0.2px;
-            position: relative;
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
@@ -713,7 +804,7 @@
         
         .user-username {
             font-size: 0.75rem;
-            color: rgba(255, 255, 255, 0.9);
+            color: black;
             margin-bottom: 0.4rem;
             font-weight: 500;
             letter-spacing: 0.1px;
@@ -728,7 +819,7 @@
             margin-bottom: 0.75rem;
             font-weight: 400;
             padding: 0.3rem 0.5rem;
-            background: rgba(255, 255, 255, 0.05);
+            background: black;
             border-radius: 10px;
             backdrop-filter: blur(10px);
             border: 1px solid rgba(255, 255, 255, 0.1);
@@ -765,7 +856,7 @@
         
         .user-id {
             font-size: 0.85rem;
-            color: rgba(255, 255, 255, 0.8);
+            color: black;
             text-transform: uppercase;
             letter-spacing: 1px;
             font-weight: 600;
@@ -777,7 +868,7 @@
         
         .user-date {
             font-size: 0.85rem;
-            color: rgba(255, 255, 255, 0.8);
+            color: black;
             font-weight: 500;
             padding: 0.25rem 0.75rem;
             background: rgba(255, 255, 255, 0.1);
@@ -814,28 +905,19 @@
         }
 
         .role-admin { 
-            background: linear-gradient(145deg, rgba(255, 8, 68, 0.3), rgba(255, 107, 157, 0.2));
-            color: #ff6b9d;
-            border-color: rgba(255, 8, 68, 0.4);
-            box-shadow: 
-                0 0 25px rgba(255, 8, 68, 0.4),
-                inset 0 1px 0 rgba(255, 255, 255, 0.2);
+            background: rgba(245, 101, 101, 0.1);
+            color: yellowgreen;
+            border-color: gold;
         }
         .role-passenger { 
-            background: linear-gradient(145deg, rgba(0, 212, 255, 0.3), rgba(79, 172, 254, 0.2));
-            color: #4facfe;
-            border-color: rgba(0, 212, 255, 0.4);
-            box-shadow: 
-                0 0 25px rgba(0, 212, 255, 0.4),
-                inset 0 1px 0 rgba(255, 255, 255, 0.2);
+            background: rgba(66, 153, 225, 0.1);
+            color: var(--primary);
+            border-color: var(--primary);
         }
         .role-staff { 
-            background: linear-gradient(145deg, rgba(0, 255, 136, 0.3), rgba(0, 212, 170, 0.2));
-            color: #00d4aa;
-            border-color: rgba(0, 255, 136, 0.4);
-            box-shadow: 
-                0 0 25px rgba(0, 255, 136, 0.4),
-                inset 0 1px 0 rgba(255, 255, 255, 0.2);
+            background: rgba(72, 187, 120, 0.1);
+            color: var(--success);
+            border-color: var(--success);
         }
 
         .card-actions {
@@ -878,39 +960,25 @@
         }
 
         .btn-edit {
-            background: linear-gradient(145deg, rgba(0, 212, 255, 0.8), rgba(79, 172, 254, 0.6));
+            background: var(--primary);
             color: white;
-            border-color: rgba(0, 212, 255, 0.3);
-            box-shadow: 
-                0 0 30px rgba(0, 212, 255, 0.4),
-                inset 0 1px 0 rgba(255, 255, 255, 0.2);
+            border-color: var(--primary);
         }
 
         .btn-edit:hover {
-            transform: translateY(-3px) scale(1.05) rotateX(5deg);
-            box-shadow: 
-                0 10px 30px rgba(0, 212, 255, 0.6),
-                0 0 40px rgba(0, 255, 136, 0.3),
-                inset 0 1px 0 rgba(255, 255, 255, 0.3);
-            background: linear-gradient(145deg, rgba(0, 255, 136, 0.8), rgba(0, 212, 219, 0.6));
+            background: var(--primary-dark);
+            transform: translateY(-2px);
         }
 
         .btn-delete {
-            background: linear-gradient(145deg, rgba(255, 8, 68, 0.8), rgba(255, 107, 157, 0.6));
+            background: var(--danger);
             color: white;
-            border-color: rgba(255, 8, 68, 0.3);
-            box-shadow: 
-                0 0 30px rgba(255, 8, 68, 0.4),
-                inset 0 1px 0 rgba(255, 255, 255, 0.2);
+            border-color: var(--danger);
         }
 
         .btn-delete:hover {
-            transform: translateY(-3px) scale(1.05) rotateX(5deg);
-            box-shadow: 
-                0 10px 30px rgba(255, 8, 68, 0.6),
-                0 0 40px rgba(253, 203, 110, 0.3),
-                inset 0 1px 0 rgba(255, 255, 255, 0.3);
-            background: linear-gradient(145deg, rgba(253, 203, 110, 0.8), rgba(225, 112, 85, 0.6));
+            background: #e53e3e;
+            transform: translateY(-2px);
         }
         
         /* Edit Modal Styles */
@@ -922,7 +990,8 @@
             top: 0;
             width: 100%;
             height: 100%;
-            background: rgba(0, 0, 0, 0.8);
+            background:
+        ;
             backdrop-filter: blur(10px);
         }
         
@@ -930,11 +999,11 @@
             background: var(--glass-bg);
             backdrop-filter: blur(30px);
             margin: 5% auto;
-            padding: 2.5rem;
+            padding: 1.2rem 1.5rem;
             border: 1px solid var(--glass-border);
-            border-radius: 25px;
-            width: 90%;
-            max-width: 500px;
+            border-radius: 16px;
+            width: 100%;
+            max-width: 340px;
             position: relative;
             animation: modalSlideIn 0.3s ease-out;
         }
@@ -987,7 +1056,7 @@
         
         .form-group label {
             display: block;
-            color: white;
+            color: black;
             font-weight: 600;
             margin-bottom: 0.5rem;
         }
@@ -995,13 +1064,13 @@
         .form-group input,
         .form-group select {
             width: 100%;
-            padding: 1rem;
+            padding: 0.5rem 0.8rem;
             border: 2px solid rgba(255, 255, 255, 0.3);
-            border-radius: 15px;
+            border-radius: 10px;
             background: rgba(255, 255, 255, 0.1);
             backdrop-filter: blur(10px);
-            color: white;
-            font-size: 1rem;
+            color: black;
+            font-size: 0.95rem;
             transition: all 0.3s ease;
         }
         
@@ -1030,13 +1099,13 @@
         }
         
         .btn-save {
-            background: var(--neon-green);
-            color: white;
+            background: greenyellow;
+            color: rebeccapurple;
         }
         
         .btn-cancel {
             background: rgba(255, 255, 255, 0.1);
-            color: white;
+            color: ;
             border: 1px solid var(--glass-border);
         }
 
@@ -1116,58 +1185,41 @@
     </style>
 </head>
 <body>
-    <div class="dashboard">
-        <div class="sidebar">
-            <div class="sidebar-header">
-                <h2><i class="fas fa-users-gear"></i> User Operations</h2>
-            </div>
-            <ul>
-                <li><a href="${pageContext.request.contextPath}/jsp/admin-dashboard.jsp"><i class="fas fa-chart-pie"></i> Dashboard</a></li>
-                <li><a href="${pageContext.request.contextPath}/jsp/user-management.jsp" class="active"><i class="fas fa-users-cog"></i> User Management</a></li>
-                <li><a href="${pageContext.request.contextPath}/jsp/bus-info.jsp"><i class="fas fa-bus-alt"></i> Fleet Management</a></li>
-                <li><a href="${pageContext.request.contextPath}/schedule-management"><i class="fas fa-route"></i> Route Planning</a></li>
-                <li><a href="${pageContext.request.contextPath}/jsp/admin-feedback.jsp"><i class="fas fa-comment-dots"></i> Feedback Center</a></li>
-                <li><a href="${pageContext.request.contextPath}/jsp/booking.jsp"><i class="fas fa-clipboard-list"></i> Booking Analytics</a></li>
-                <li><a href="${pageContext.request.contextPath}/jsp/reports-insights.jsp"><i class="fas fa-chart-line"></i> Reports & Insights</a></li>
-                <li><a href="${pageContext.request.contextPath}/jsp/system-settings.jsp"><i class="fas fa-cog"></i> System Settings</a></li>
-            </ul>
+    <div class="decorative-element"></div>
+    <div class="decorative-element"></div>
+    <div class="decorative-element"></div>
+    
+    <%@ include file="includes/admin-navbar.jsp" %>
+
+    <main class="main-content">
+        <div class="page-header">
+            <h1 class="page-title">User Management</h1>
+            <p class="page-subtitle">Manage system users and access permissions</p>
         </div>
 
-        <div class="main-content">
-            <div class="header">
-                <h1><i class="fas fa-users-gear"></i> User Operations Center</h1>
-                <div class="user-info">
-                    <div class="user-avatar">
-                        <i class="fas fa-user-astronaut"></i>
-                    </div>
-                    <div class="user-details">
-                        <span>Welcome, <%= session.getAttribute("userFullName") %></span>
-                        <span class="role-badge">System Administrator</span>
-                    </div>
-                    <a href="${pageContext.request.contextPath}/logout" class="logout-btn">
-                        <i class="fas fa-power-off"></i> Logout
-                    </a>
+        <div class="content-card">
+            <div class="card-header">
+                <h2 class="card-title">User Statistics</h2>
+            </div>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 2rem;">
+                <div style="text-align: center; padding: 1rem; background: var(--gray-50); border-radius: 8px;">
+                    <div style="font-size: 2rem; font-weight: 700; color: var(--primary);"><%= users.size() %></div>
+                    <div style="color: var(--gray-600); font-weight: 500;">Total Users</div>
+                </div>
+                <div style="text-align: center; padding: 1rem; background: var(--gray-50); border-radius: 8px;">
+                    <div style="font-size: 2rem; font-weight: 700; color: var(--danger);"><%= users.stream().mapToInt(u -> "admin".equals(u.getRole()) ? 1 : 0).sum() %></div>
+                    <div style="color: var(--gray-600); font-weight: 500;">Administrators</div>
+                </div>
+                <div style="text-align: center; padding: 1rem; background: var(--gray-50); border-radius: 8px;">
+                    <div style="font-size: 2rem; font-weight: 700; color: var(--success);"><%= users.stream().mapToInt(u -> "passenger".equals(u.getRole()) ? 1 : 0).sum() %></div>
+                    <div style="color: var(--gray-600); font-weight: 500;">Passengers</div>
+                </div>
+                <div style="text-align: center; padding: 1rem; background: var(--gray-50); border-radius: 8px;">
+                    <div style="font-size: 2rem; font-weight: 700; color: var(--warning);"><%= users.stream().mapToInt(u -> "staff".equals(u.getRole()) ? 1 : 0).sum() %></div>
+                    <div style="color: var(--gray-600); font-weight: 500;">Staff Members</div>
                 </div>
             </div>
-
-            <div class="stats-section">
-                <div class="stat-card total">
-                    <div class="stat-number"><%= users.size() %></div>
-                    <div class="stat-label">Total Users</div>
-                </div>
-                <div class="stat-card admin">
-                    <div class="stat-number"><%= users.stream().mapToInt(u -> "admin".equals(u.getRole()) ? 1 : 0).sum() %></div>
-                    <div class="stat-label">Administrators</div>
-                </div>
-                <div class="stat-card passenger">
-                    <div class="stat-number"><%= users.stream().mapToInt(u -> "passenger".equals(u.getRole()) ? 1 : 0).sum() %></div>
-                    <div class="stat-label">Passengers</div>
-                </div>
-                <div class="stat-card staff">
-                    <div class="stat-number"><%= users.stream().mapToInt(u -> "staff".equals(u.getRole()) ? 1 : 0).sum() %></div>
-                    <div class="stat-label">Staff Members</div>
-                </div>
-            </div>
+        </div>
 
         <div class="actions-section">
             <div class="actions-header">
@@ -1641,5 +1693,7 @@
         document.head.appendChild(style);
     </script>
     </div>
+    <%@ include file="includes/footer.jsp" %>
+
 </body>
 </html>

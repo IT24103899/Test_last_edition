@@ -10,7 +10,7 @@ public class FeedbackDAO {
     
     public boolean submitFeedback(Feedback feedback) {
         String sql = "INSERT INTO bus_management.feedback (user_id, booking_id, rating, feedback_text, feedback_type) VALUES (?, ?, ?, ?, ?)";
-        
+
         try (Connection conn = DatabaseConnection.getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
             
@@ -147,6 +147,8 @@ public class FeedbackDAO {
     private void createAdminMessage(String type, int referenceId, String title, String message) {
         String sql = "INSERT INTO admin_messages (message_type, reference_id, title, message, priority) VALUES (?, ?, ?, ?, ?)";
         
+        System.out.println("Creating admin message: " + title);
+        
         try (Connection conn = DatabaseConnection.getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
             
@@ -155,9 +157,12 @@ public class FeedbackDAO {
             stmt.setString(3, title);
             stmt.setString(4, message);
             stmt.setString(5, "medium");
-            stmt.executeUpdate();
+            
+            int result = stmt.executeUpdate();
+            System.out.println("✅ Admin message created! Rows affected: " + result);
             
         } catch (SQLException e) {
+            System.err.println("❌ Error creating admin message: " + e.getMessage());
             e.printStackTrace();
         }
     }

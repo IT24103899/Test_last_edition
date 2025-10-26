@@ -21,7 +21,7 @@
         
         body {
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+            background: #f8f9fa;
             min-height: 100vh;
             padding: 2rem;
         }
@@ -32,37 +32,36 @@
         }
         
         .header {
-            background: rgba(255, 255, 255, 0.1);
-            backdrop-filter: blur(25px);
+            background: white;
             padding: 2rem;
-            border-radius: 20px;
-            border: 1px solid rgba(255, 255, 255, 0.18);
+            border-radius: 15px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
             margin-bottom: 2rem;
             text-align: center;
+            border: 1px solid #e9ecef;
         }
         
         .header h1 {
-            color: white;
+            color: #2c3e50;
             font-size: 2.5rem;
-            font-weight: 800;
+            font-weight: 700;
             margin-bottom: 0.5rem;
         }
         
         .back-btn {
             display: inline-block;
             padding: 0.75rem 1.5rem;
-            background: rgba(255, 255, 255, 0.1);
+            background: #3498db;
             color: white;
             text-decoration: none;
-            border-radius: 25px;
+            border-radius: 10px;
             font-weight: 600;
-            border: 1px solid rgba(255, 255, 255, 0.3);
             transition: all 0.3s ease;
             margin-bottom: 2rem;
         }
         
         .back-btn:hover {
-            background: rgba(255, 255, 255, 0.2);
+            background: #2980b9;
             transform: translateY(-2px);
         }
         
@@ -73,17 +72,17 @@
         }
         
         .booking-card {
-            background: rgba(255, 255, 255, 0.1);
-            backdrop-filter: blur(25px);
-            border: 1px solid rgba(255, 255, 255, 0.18);
-            border-radius: 20px;
+            background: white;
+            border: 1px solid #e9ecef;
+            border-radius: 15px;
             padding: 1.5rem;
             transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
         }
         
         .booking-card:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
         }
         
         .booking-header {
@@ -94,11 +93,11 @@
         }
         
         .booking-id {
-            background: linear-gradient(135deg, #00d4ff 0%, #090979 100%);
+            background: #3498db;
             color: white;
             padding: 0.5rem 1rem;
-            border-radius: 10px;
-            font-weight: 700;
+            border-radius: 8px;
+            font-weight: 600;
         }
         
         .booking-status {
@@ -110,19 +109,19 @@
         }
         
         .status-confirmed {
-            background: rgba(0, 255, 136, 0.2);
-            color: #00ff88;
-            border: 1px solid rgba(0, 255, 136, 0.3);
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
         }
         
         .status-pending {
-            background: rgba(253, 203, 110, 0.2);
-            color: #fdcb6e;
-            border: 1px solid rgba(253, 203, 110, 0.3);
+            background: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffeaa7;
         }
         
         .booking-info {
-            color: white;
+            color: #2c3e50;
         }
         
         .info-row {
@@ -131,11 +130,11 @@
             align-items: center;
             margin-bottom: 0.8rem;
             padding: 0.5rem 0;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            border-bottom: 1px solid #e9ecef;
         }
         
         .info-label {
-            color: rgba(255, 255, 255, 0.7);
+            color: #7f8c8d;
             font-weight: 500;
             display: flex;
             align-items: center;
@@ -144,39 +143,40 @@
         
         .info-value {
             font-weight: 600;
-            color: white;
+            color: #2c3e50;
         }
         
         .route-info {
-            background: rgba(255, 255, 255, 0.05);
+            background: #f8f9fa;
             padding: 1rem;
             border-radius: 10px;
             margin: 1rem 0;
             text-align: center;
+            border: 1px solid #e9ecef;
         }
         
         .route-text {
             font-size: 1.1rem;
-            font-weight: 700;
-            color: white;
+            font-weight: 600;
+            color: #2c3e50;
         }
         
         .fare-highlight {
-            background: linear-gradient(135deg, #00ff88 0%, #00b4db 100%);
+            background: #27ae60;
             color: white;
             padding: 0.5rem 1rem;
-            border-radius: 10px;
-            font-weight: 700;
+            border-radius: 8px;
+            font-weight: 600;
         }
         
         .no-bookings {
             text-align: center;
             padding: 4rem 2rem;
-            background: rgba(255, 255, 255, 0.1);
-            backdrop-filter: blur(25px);
-            border: 1px solid rgba(255, 255, 255, 0.18);
-            border-radius: 20px;
-            color: white;
+            background: white;
+            border: 1px solid #e9ecef;
+            border-radius: 15px;
+            color: #2c3e50;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
         }
         
         .no-bookings i {
@@ -187,6 +187,8 @@
     </style>
 </head>
 <body>
+    <%@ include file="includes/passenger-navbar.jsp" %>
+    
     <div class="container">
         <a href="${pageContext.request.contextPath}/jsp/passenger-dashboard.jsp" class="back-btn">
             <i class="fas fa-arrow-left"></i> Back to Dashboard
@@ -194,7 +196,7 @@
         
         <div class="header">
             <h1><i class="fas fa-history"></i> My Booking History</h1>
-            <p style="color: rgba(255, 255, 255, 0.8);">View all your past and upcoming bookings</p>
+            <p style="color: #7f8c8d;">View all your past and upcoming bookings</p>
         </div>
         
         <% if (userBookings.isEmpty()) { %>
@@ -202,7 +204,7 @@
                 <i class="fas fa-ticket-alt"></i>
                 <h2>No Bookings Found</h2>
                 <p>You haven't made any bookings yet. Start by searching for available buses!</p>
-                <a href="${pageContext.request.contextPath}/jsp/search-bus.jsp" style="display: inline-block; margin-top: 1rem; padding: 0.75rem 1.5rem; background: linear-gradient(135deg, #00d4ff 0%, #090979 100%); color: white; text-decoration: none; border-radius: 25px; font-weight: 600;">
+                <a href="${pageContext.request.contextPath}/jsp/search-bus.jsp" style="display: inline-block; margin-top: 1rem; padding: 0.75rem 1.5rem; background: #3498db; color: white; text-decoration: none; border-radius: 10px; font-weight: 600;">
                     <i class="fas fa-search"></i> Search Buses
                 </a>
             </div>
@@ -290,5 +292,7 @@
             </div>
         <% } %>
     </div>
+    <%@ include file="includes/footer.jsp" %>
+
 </body>
 </html>

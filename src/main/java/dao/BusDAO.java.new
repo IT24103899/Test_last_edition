@@ -1,0 +1,146 @@
+package dao;
+
+import model.Bus;
+import Util.DatabaseConnection;
+import java.sql.*;
+import java.util.ArrayList;
+import java.util.List;
+
+public class BusDAO {
+
+    public List<Bus> getAllBuses() throws SQLException {
+        List<Bus> buses = new ArrayList<>();
+        String sql = "SELECT * FROM bus_management.buses";
+        
+        try (Connection conn = DatabaseConnection.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql);
+             ResultSet rs = stmt.executeQuery()) {
+
+            System.out.println("🔍 Fetching all buses...");
+            
+            while (rs.next()) {
+                Bus bus = new Bus();
+                bus.setId(rs.getInt("id"));
+                bus.setBusId(rs.getString("bus_id"));
+                bus.setBusNumber(rs.getString("bus_number"));
+                bus.setBusName(rs.getString("bus_name"));
+                bus.setModel(rs.getString("model"));
+                bus.setCapacity(rs.getInt("capacity"));
+                bus.setBusType(rs.getString("bus_type"));
+                bus.setStatus(rs.getString("status"));
+                bus.setRoute(rs.getString("route"));
+                
+                // Optional fields
+                bus.setDriverName(rs.getString("driver_name"));
+                bus.setDriverPhone(rs.getString("driver_phone"));
+                bus.setRegistrationNumber(rs.getString("registration_number"));
+                bus.setFarePerKm(rs.getBigDecimal("fare_per_km"));
+                
+                buses.add(bus);
+            }
+            
+            System.out.println("✅ Found " + buses.size() + " buses");
+        } catch (SQLException e) {
+            System.err.println("❌ Error getting buses: " + e.getMessage());
+            throw e;
+        }
+        return buses;
+    }
+
+    public boolean addBus(Bus bus) throws SQLException {
+        String sql = "INSERT INTO bus_management.buses (bus_id, bus_number, bus_name, model, capacity, bus_type, status, route) " +
+                    "VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
+
+        try (Connection conn = DatabaseConnection.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+
+            System.out.println("📝 Adding new bus...");
+            
+            stmt.setString(1, bus.getBusId());
+            stmt.setString(2, bus.getBusNumber());
+            stmt.setString(3, bus.getBusName());
+            stmt.setString(4, bus.getModel());
+            stmt.setInt(5, bus.getCapacity());
+            stmt.setString(6, bus.getBusType());
+            stmt.setString(7, bus.getStatus());
+            stmt.setString(8, bus.getRoute());
+
+            int rowsAffected = stmt.executeUpdate();
+            
+            if (rowsAffected > 0) {
+                System.out.println("✅ Bus added successfully!");
+                return true;
+            } else {
+                System.out.println("❌ No rows affected when adding bus");
+                return false;
+            }
+        } catch (SQLException e) {
+            System.err.println("❌ Error adding bus: " + e.getMessage());
+            throw e;
+        }
+    }
+
+    public void updateBus(Bus bus) throws SQLException {
+        String sql = "UPDATE bus_management.buses SET " +
+                    "bus_number = ?, bus_name = ?, model = ?, capacity = ?, " +
+                    "bus_type = ?, status = ?, route = ? " +
+                    "WHERE bus_id = ?";
+
+        try (Connection conn = DatabaseConnection.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+
+            stmt.setString(1, bus.getBusNumber());
+            stmt.setString(2, bus.getBusName());
+            stmt.setString(3, bus.getModel());
+            stmt.setInt(4, bus.getCapacity());
+            stmt.setString(5, bus.getBusType());
+            stmt.setString(6, bus.getStatus());
+            stmt.setString(7, bus.getRoute());
+            stmt.setString(8, bus.getBusId());
+
+            stmt.executeUpdate();
+        }
+    }
+
+    public void deleteBus(String busId) throws SQLException {
+        String sql = "DELETE FROM bus_management.buses WHERE bus_id = ?";
+
+        try (Connection conn = DatabaseConnection.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+
+            stmt.setString(1, busId);
+            stmt.executeUpdate();
+        }
+    }
+
+    public Bus getBusById(String busId) throws SQLException {
+        String sql = "SELECT * FROM bus_management.buses WHERE bus_id = ?";
+
+        try (Connection conn = DatabaseConnection.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+
+            stmt.setString(1, busId);
+
+            try (ResultSet rs = stmt.executeQuery()) {
+                if (rs.next()) {
+                    Bus bus = new Bus();
+                    bus.setId(rs.getInt("id"));
+                    bus.setBusId(rs.getString("bus_id"));
+                    bus.setBusNumber(rs.getString("bus_number"));
+                    bus.setBusName(rs.getString("bus_name"));
+                    bus.setModel(rs.getString("model"));
+                    bus.setCapacity(rs.getInt("capacity"));
+                    bus.setBusType(rs.getString("bus_type"));
+                    bus.setStatus(rs.getString("status"));
+                    bus.setRoute(rs.getString("route"));
+                    bus.setDriverName(rs.getString("driver_name"));
+                    bus.setDriverPhone(rs.getString("driver_phone"));
+                    bus.setFarePerKm(rs.getBigDecimal("fare_per_km"));
+                    bus.setRegistrationNumber(rs.getString("registration_number"));
+                    return bus;
+                }
+            }
+        }
+        return null;
+    }
+}

@@ -18,7 +18,10 @@ public class DeleteBusServlet extends HttpServlet {
         PrintWriter out = response.getWriter();
         
         try {
-            int busId = Integer.parseInt(request.getParameter("busId"));
+            String busId = request.getParameter("busId");
+            if (busId == null || busId.trim().isEmpty()) {
+                throw new IllegalArgumentException("Bus ID is required");
+            }
             
             BusDAO busDAO = new BusDAO();
             busDAO.deleteBus(busId);

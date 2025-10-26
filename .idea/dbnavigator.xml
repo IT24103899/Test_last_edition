@@ -27,16 +27,14 @@
   </component>
   <component name="DBNavigator.Project.DatabaseConsoleManager">
     <connection id="45c6d0c5-ff3f-4df2-b86e-c085e28fe464">
-      <console name="Connection" type="STANDARD" schema="bus_management" session="Pool"><![CDATA[select* from users]]></console>
+      <console name="Connection" type="STANDARD" schema="bus_management" session="Pool" />
     </connection>
   </component>
   <component name="DBNavigator.Project.DatabaseEditorStateManager">
     <last-used-providers />
   </component>
   <component name="DBNavigator.Project.DatabaseFileManager">
-    <open-files>
-      <object connection-id="45c6d0c5-ff3f-4df2-b86e-c085e28fe464" object-ref="consoles/Connection" />
-    </open-files>
+    <open-files />
   </component>
   <component name="DBNavigator.Project.DatabaseSessionManager">
     <connection id="45c6d0c5-ff3f-4df2-b86e-c085e28fe464" />
@@ -56,11 +54,11 @@
   </component>
   <component name="DBNavigator.Project.FileConnectionMappingManager">
     <mapping file-url="file://$PROJECT_DIR$/check_table_structure.sql" connection-id="45c6d0c5-ff3f-4df2-b86e-c085e28fe464" session-id="MAIN" current-schema="bus_management" />
-    <mapping file-url="file://$PROJECT_DIR$/create_routes_table.sql" connection-id="45c6d0c5-ff3f-4df2-b86e-c085e28fe464" session-id="MAIN" current-schema="bus_management" />
-    <mapping file-url="file://$PROJECT_DIR$/fix_booking_table.sql" connection-id="45c6d0c5-ff3f-4df2-b86e-c085e28fe464" session-id="MAIN" current-schema="bus_management" />
+    <mapping file-url="file://$PROJECT_DIR$/create_feedback_tables.sql" connection-id="45c6d0c5-ff3f-4df2-b86e-c085e28fe464" session-id="MAIN" current-schema="bus_management" />
     <mapping file-url="file://$PROJECT_DIR$/update_booking_table.sql" connection-id="45c6d0c5-ff3f-4df2-b86e-c085e28fe464" session-id="MAIN" current-schema="bus_management" />
     <mapping file-url="file://$PROJECT_DIR$/Lab_7_Exercises_2.sql" connection-id="45c6d0c5-ff3f-4df2-b86e-c085e28fe464" session-id="MAIN" current-schema="mysql" />
-    <mapping file-url="file://$PROJECT_DIR$/create_feedback_tables.sql" connection-id="45c6d0c5-ff3f-4df2-b86e-c085e28fe464" session-id="MAIN" current-schema="bus_management" />
+    <mapping file-url="file://$PROJECT_DIR$/fix_booking_table.sql" connection-id="45c6d0c5-ff3f-4df2-b86e-c085e28fe464" session-id="MAIN" current-schema="bus_management" />
+    <mapping file-url="file://$PROJECT_DIR$/create_routes_table.sql" connection-id="45c6d0c5-ff3f-4df2-b86e-c085e28fe464" session-id="MAIN" current-schema="bus_management" />
   </component>
   <component name="DBNavigator.Project.MethodExecutionManager">
     <method-browser />
@@ -87,7 +85,7 @@
           <description value="MYSQL DAtabase" />
           <database-type value="MYSQL" />
           <config-type value="BASIC" />
-          <database-version value="9.3" />
+          <database-version value="8.0" />
           <driver-source value="BUNDLED" />
           <driver-library value="" />
           <driver value="" />

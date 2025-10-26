@@ -1,0 +1,110 @@
+package servlet;
+
+import dao.BusDAO;
+import model.Bus;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.http.HttpServlet;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import java.io.IOException;
+import java.io.PrintWriter;
+
+public class AddBusServlet extends HttpServlet {
+    protected void doPost(HttpServletRequest request, HttpServletResponse response)
+            throws ServletException, IOException {
+        
+        response.setContentType("application/json");
+        response.setCharacterEncoding("UTF-8");
+        PrintWriter out = response.getWriter();
+        
+        try {
+            // Get all required parameters
+            String busId = request.getParameter("busId");
+            String model = request.getParameter("model");
+            String capacityStr = request.getParameter("capacity");
+            String busType = request.getParameter("busType");
+            String status = request.getParameter("status");
+            String route = request.getParameter("route");
+            
+            System.out.println("🚌 Received bus parameters:");
+            System.out.println("- Bus ID: " + busId);
+            System.out.println("- Model: " + model);
+            System.out.println("- Capacity: " + capacityStr);
+            System.out.println("- Bus Type: " + busType);
+            System.out.println("- Status: " + status);
+            System.out.println("- Route: " + route);
+            
+            // Validate required fields
+            if (busId == null || busId.trim().isEmpty() || 
+                model == null || model.trim().isEmpty() || 
+                capacityStr == null || capacityStr.trim().isEmpty()) {
+                out.print("{\"success\":false,\"error\":\"Missing required fields\"}");
+                return;
+            }
+            
+            // Parse capacity
+            int capacity;
+            try {
+                capacity = Integer.parseInt(capacityStr);
+                if (capacity <= 0) {
+                    throw new NumberFormatException("Capacity must be positive");
+                }
+            } catch (NumberFormatException e) {
+                out.print("{\"success\":false,\"error\":\"Invalid capacity value\"}");
+                return;
+            }
+            
+            // Create and populate Bus object
+            Bus bus = new Bus();
+            bus.setBusId(busId);
+            bus.setBusNumber(busId); // Required: Set bus_number same as busId
+            bus.setBusName(model);   // Required: Use model as bus name
+            bus.setModel(model);
+            bus.setCapacity(capacity);
+            
+            // Handle ENUM fields with proper validation
+            // Bus Type ENUM: 'AC','Non-AC','Sleeper','Semi-Sleeper','AC Sleeper','AC Semi Sleeper','Economy','Standard','Premium','Luxury'
+            if (busType == null || busType.trim().isEmpty()) {
+                bus.setBusType("Non-AC"); // Default value
+            } else {
+                bus.setBusType(busType);
+            }
+            
+            // Status ENUM: 'Available','Maintenance','Inactive'
+            if (status == null || status.trim().isEmpty()) {
+                bus.setStatus("Available"); // Default value
+            } else {
+                // Ensure first letter is capitalized
+                status = status.substring(0, 1).toUpperCase() + status.substring(1).toLowerCase();
+                bus.setStatus(status);
+            }
+            
+            bus.setRoute(route);
+            
+            // Add debug logging
+            System.out.println("📝 Preparing to add bus with values:");
+            System.out.println("- Bus ID/Number: " + bus.getBusId());
+            System.out.println("- Bus Name: " + bus.getBusName());
+            System.out.println("- Model: " + bus.getModel());
+            System.out.println("- Type: " + bus.getBusType());
+            System.out.println("- Status: " + bus.getStatus());
+            
+            // Save to database
+            BusDAO busDAO = new BusDAO();
+            boolean success = busDAO.addBus(bus);
+            
+            if (success) {
+                out.print("{\"success\":true,\"message\":\"Bus added successfully\"}");
+                System.out.println("✅ Bus added successfully!");
+            } else {
+                out.print("{\"success\":false,\"error\":\"Failed to add bus\"}");
+                System.out.println("❌ Failed to add bus");
+            }
+            
+        } catch (Exception e) {
+            System.err.println("❌ Error adding bus: " + e.getMessage());
+            e.printStackTrace();
+            out.print("{\"success\":false,\"error\":\"" + e.getMessage().replace("\"", "'") + "\"}");
+        }
+    }
+}

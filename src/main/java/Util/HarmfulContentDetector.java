@@ -10,7 +10,7 @@ public class HarmfulContentDetector {
         "kill yourself", "die now", "stupid idiot", "fucking moron", 
         "racist pig", "discrimination against", "i hate you", "you suck",
         "threat to kill", "violence against", "abuse you", "harass you", 
-        "scam company", "fraud business", "cheat customers"
+        "scam company", "fraud business", "cheat customers","Kill","kill"
     );
     
     private static final List<String> SPAM_PATTERNS = Arrays.asList(

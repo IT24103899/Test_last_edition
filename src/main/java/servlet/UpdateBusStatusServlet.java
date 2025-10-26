@@ -19,8 +19,12 @@ public class UpdateBusStatusServlet extends HttpServlet {
         PrintWriter out = response.getWriter();
         
         try {
-            int busId = Integer.parseInt(request.getParameter("busId"));
+            String busId = request.getParameter("busId");
             String newStatus = request.getParameter("status");
+            
+            if (busId == null || busId.trim().isEmpty()) {
+                throw new IllegalArgumentException("Bus ID is required");
+            }
             
             BusDAO busDAO = new BusDAO();
             Bus bus = busDAO.getBusById(busId);
@@ -34,8 +38,8 @@ public class UpdateBusStatusServlet extends HttpServlet {
                 out.print("{\"success\":false,\"error\":\"Bus not found\"}");
             }
             
-        } catch (NumberFormatException e) {
-            out.print("{\"success\":false,\"error\":\"Invalid bus ID\"}");
+        } catch (IllegalArgumentException e) {
+            out.print("{\"success\":false,\"error\":\"" + e.getMessage() + "\"}");
         } catch (Exception e) {
             e.printStackTrace();
             out.print("{\"success\":false,\"error\":\"Failed to update bus status\"}");

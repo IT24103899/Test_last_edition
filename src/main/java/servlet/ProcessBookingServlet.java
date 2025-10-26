@@ -10,6 +10,7 @@ import java.sql.Timestamp;
 
 public class ProcessBookingServlet extends HttpServlet {
     private BookingDAO bookingDAO;
+    private static final String LAST_BOOKING_KEY = "lastBookingHash";
 
     @Override
     public void init() throws ServletException {
@@ -19,10 +20,30 @@ public class ProcessBookingServlet extends HttpServlet {
     protected void doPost(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
         
-        System.out.println("\n=== PROCESS BOOKING SERVLET DEBUG ===");
-        
+        // Enhanced duplicate request prevention
+        String requestId = request.getParameter("requestId");
         HttpSession session = request.getSession();
-        String username = (String) session.getAttribute("loggedInUser");
+        
+        System.out.println("\n=== PROCESS BOOKING SERVLET DEBUG ===");
+        System.out.println("🆔 Request ID: " + requestId);
+        System.out.println("🕐 Timestamp: " + System.currentTimeMillis());
+
+        // Check for very recent submissions (5 second window)
+        Long lastBookingTime = (Long) session.getAttribute("lastBookingTime");
+        long currentTime = System.currentTimeMillis();
+
+        if (lastBookingTime != null && (currentTime - lastBookingTime) < 5000) {
+            System.err.println("BLOCKED: Booking submitted too quickly after previous booking");
+            response.setContentType("application/json");
+            response.getWriter().write("{\"success\": false, \"message\": \"Please wait before making another booking\"}");
+            return;
+        }
+
+        // Store current time to prevent rapid resubmissions
+        session.setAttribute("lastBookingTime", currentTime);
+        
+    // HttpSession session already declared above
+    String username = (String) session.getAttribute("loggedInUser");
         
         System.out.println("Session username: " + username);
         System.out.println("Session ID: " + session.getId());
@@ -33,6 +54,31 @@ public class ProcessBookingServlet extends HttpServlet {
             return;
         }
         
+        // Create a hash of the booking details to detect duplicates
+        String busId = request.getParameter("busId");
+        String route = request.getParameter("route");
+        String dateStr = request.getParameter("date");
+        String passengersStr = request.getParameter("passengers");
+        String contact = request.getParameter("contact");
+        
+        String bookingHash = username + "|" + busId + "|" + route + "|" + dateStr + "|" + passengersStr + "|" + contact;
+        String lastBookingHash = (String) session.getAttribute(LAST_BOOKING_KEY);
+        
+        System.out.println("🔐 Current booking hash: " + bookingHash);
+        System.out.println("🔐 Last booking hash: " + lastBookingHash);
+        
+        // Check if this is a duplicate request
+        if (bookingHash.equals(lastBookingHash)) {
+            System.err.println("⚠️ DUPLICATE BOOKING DETECTED! Ignoring request.");
+            response.setContentType("application/json");
+            response.getWriter().write("{\"success\": false, \"message\": \"Duplicate booking request detected\"}");
+            return;
+        }
+        
+        // Store this booking hash to prevent future duplicates
+        session.setAttribute(LAST_BOOKING_KEY, bookingHash);
+        System.out.println("✅ Stored booking hash to prevent duplicates");
+        
         try {
             // Debug: Print all request parameters
             System.out.println("\n--- REQUEST PARAMETERS ---");
@@ -40,13 +86,8 @@ public class ProcessBookingServlet extends HttpServlet {
                 System.out.println(key + " = " + String.join(", ", values));
             });
             
-            // Get booking details
-            String busId = request.getParameter("busId");
-            String route = request.getParameter("route");
-            String dateStr = request.getParameter("date");
-            String passengersStr = request.getParameter("passengers");
+            // Get remaining booking details
             String seatNumbers = request.getParameter("seatNumbers");
-            String contact = request.getParameter("contact");
             
             System.out.println("\n--- EXTRACTED PARAMETERS ---");
             System.out.println("Bus ID: " + busId);
@@ -120,6 +161,11 @@ public class ProcessBookingServlet extends HttpServlet {
             
             if (success) {
                 System.out.println("SUCCESS: Booking saved successfully!");
+                
+                // Clear the booking hash since booking was successful
+                session.removeAttribute(LAST_BOOKING_KEY);
+                session.removeAttribute("lastBookingTime");
+                System.out.println("✅ Cleared booking hash and timestamp from session");
                 
                 // Check if it's an AJAX request
                 String contentType = request.getContentType();

@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test Chat</title>
+</head>
+<body>
+    <h2>Test Chat System</h2>
+    
+    <div>
+        <input type="text" id="messageInput" placeholder="Type message...">
+        <button onclick="sendTestMessage()">Send</button>
+    </div>
+    
+    <div id="result"></div>
+    
+    <script>
+        function sendTestMessage() {
+            const message = document.getElementById('messageInput').value;
+            
+            const formData = new FormData();
+            formData.append('action', 'send');
+            formData.append('message', message);
+            formData.append('recipient', 'admin');
+            
+            fetch('/chat', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => {
+                console.log('Status:', response.status);
+                return response.text();
+            })
+            .then(data => {
+                console.log('Response:', data);
+                document.getElementById('result').innerHTML = 'Response: ' + data;
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                document.getElementById('result').innerHTML = 'Error: ' + error;
+            });
+        }
+    </script>
+</body>
+</html>

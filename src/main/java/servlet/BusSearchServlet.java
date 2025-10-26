@@ -1,105 +1,73 @@
 package servlet;
 
-import dao.BusDAO;
-import model.Bus;
 import jakarta.servlet.ServletException;
+import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import dao.BusDAO;
+import dao.RoutePriceDAO;
+import model.Bus;
+import model.RoutePrice;
 import java.io.IOException;
 import java.util.List;
 
+@WebServlet("/searchBuses")
 public class BusSearchServlet extends HttpServlet {
-    protected void doPost(HttpServletRequest request, HttpServletResponse response)
+    
+    @Override
+    protected void doPost(HttpServletRequest request, HttpServletResponse response) 
             throws ServletException, IOException {
         
-        response.setContentType("application/json");
+        String fromCity = request.getParameter("fromCity");
+        String toCity = request.getParameter("toCity");
+        String travelDate = request.getParameter("travelDate");
+        String passengers = request.getParameter("passengers");
         
         try {
-            // Parse JSON request
-            StringBuilder sb = new StringBuilder();
-            String line;
-            while ((line = request.getReader().readLine()) != null) {
-                sb.append(line);
-            }
-            
-            String jsonString = sb.toString();
-            String fromCity = extractJsonValue(jsonString, "fromCity");
-            String toCity = extractJsonValue(jsonString, "toCity");
-            String travelDate = extractJsonValue(jsonString, "travelDate");
-            
-            System.out.println("🔍 Bus search request:");
-            System.out.println("  From: " + fromCity);
-            System.out.println("  To: " + toCity);
-            System.out.println("  Date: " + travelDate);
-            
-            // Create route string for search
-            String route = fromCity + " - " + toCity;
-            
-            // Search buses using DAO
             BusDAO busDAO = new BusDAO();
-            List<Bus> allBuses = busDAO.getAllBuses();
-            List<Bus> buses = new java.util.ArrayList<>();
+            RoutePriceDAO routePriceDAO = new RoutePriceDAO();
             
-            // Filter available buses by route
-            for (Bus bus : allBuses) {
-                if ("Available".equals(bus.getStatus()) && 
-                    bus.getRoute() != null && 
-                    bus.getRoute().toLowerCase().contains(fromCity.toLowerCase()) &&
-                    bus.getRoute().toLowerCase().contains(toCity.toLowerCase())) {
-                    buses.add(bus);
-                }
+            // Get available buses and route price
+            List<Bus> availableBuses = busDAO.searchBuses(fromCity, toCity);
+            RoutePrice routePrice = routePriceDAO.getRoutePrice(fromCity, toCity);
+            
+            // Calculate total price
+            double basePrice = routePrice != null ? routePrice.getBasePrice() : 1500.00; // Default price if not found
+            int numPassengers = Integer.parseInt(passengers);
+            double totalPrice = basePrice * numPassengers;
+
+            // Store search parameters and results in session
+            request.getSession().setAttribute("searchResults", availableBuses);
+            request.getSession().setAttribute("fromCity", fromCity);
+            request.getSession().setAttribute("toCity", toCity);
+            request.getSession().setAttribute("travelDate", travelDate);
+            request.getSession().setAttribute("passengers", passengers);
+            request.getSession().setAttribute("basePrice", basePrice);
+            request.getSession().setAttribute("totalPrice", totalPrice);
+
+            String userRole = (String) request.getSession().getAttribute("userRole");
+            System.out.println("[DEBUG] BusSearchServlet: userRole=" + userRole);
+            
+            // Set the error message in session if no buses found
+            if (availableBuses.isEmpty()) {
+                request.getSession().setAttribute("errorMessage", "No buses found for this route");
+            } else {
+                request.getSession().removeAttribute("errorMessage");
             }
             
-            // Build JSON response
-            StringBuilder json = new StringBuilder();
-            json.append("{\"buses\": [");
-            
-            boolean first = true;
-            for (Bus bus : buses) {
-                if (!first) json.append(",");
-                first = false;
-                
-                json.append("{");
-                json.append("\"id\": \"").append(bus.getId()).append("\",");
-                json.append("\"busName\": \"").append(bus.getBusName()).append("\",");
-                json.append("\"route\": \"").append(bus.getRoute()).append("\",");
-                json.append("\"departureTime\": \"08:00\",");
-                json.append("\"arrivalTime\": \"16:00\",");
-                json.append("\"availableSeats\": ").append(bus.getCapacity()).append(",");
-                json.append("\"price\": ").append(bus.getFarePerKm() != null ? bus.getFarePerKm() : "0");
-                json.append("}");
+            if ("admin".equals(userRole)) {
+                System.out.println("[DEBUG] Redirecting to booking-manager.jsp for admin");
+                response.sendRedirect(request.getContextPath() + "/jsp/booking-manager.jsp");
+            } else {
+                System.out.println("[DEBUG] Forwarding to search-bus.jsp for passenger");
+                response.sendRedirect(request.getContextPath() + "/jsp/search-bus.jsp");
             }
-            
-            json.append("]}");
-            
-            response.getWriter().write(json.toString());
-            System.out.println("✅ Bus search completed: " + buses.size() + " buses found");
-            
         } catch (Exception e) {
-            System.err.println("❌ Search error: " + e.getMessage());
-            response.getWriter().write("{\"error\": \"Search failed\", \"buses\": []}");
-        }
-    }
-    
-    private String extractJsonValue(String json, String key) {
-        try {
-            String searchKey = "\"" + key + "\"";
-            int keyIndex = json.indexOf(searchKey);
-            if (keyIndex == -1) return null;
-            
-            int colonIndex = json.indexOf(":", keyIndex);
-            if (colonIndex == -1) return null;
-            
-            int startQuote = json.indexOf("\"", colonIndex);
-            if (startQuote == -1) return null;
-            
-            int endQuote = json.indexOf("\"", startQuote + 1);
-            if (endQuote == -1) return null;
-            
-            return json.substring(startQuote + 1, endQuote);
-        } catch (Exception e) {
-            return null;
+            String errorMsg = "Error searching buses: " + e.getMessage();
+            request.getSession().setAttribute("errorMessage", errorMsg);
+            System.out.println("[DEBUG] Error in BusSearchServlet: " + errorMsg);
+            response.sendRedirect(request.getContextPath() + "/jsp/search-bus.jsp");
         }
     }
 }

@@ -1,8 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<web-app xmlns="http://xmlns.jcp.org/xml/ns/javaee"
+<web-app xmlns="https://jakarta.ee/xml/ns/jakartaee"
          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-         xsi:schemaLocation="http://xmlns.jcp.org/xml/ns/javaee http://xmlns.jcp.org/xml/ns/javaee/web-app_4_0.xsd"
-         version="4.0">
+         xsi:schemaLocation="https://jakarta.ee/xml/ns/jakartaee https://jakarta.ee/xml/ns/jakartaee/web-app_6_0.xsd"
+         version="6.0">
+
+  <!-- Servlets Declaration -->
   <servlet>
     <servlet-name>LoginServlet</servlet-name>
     <servlet-class>servlet.LoginServlet</servlet-class>
@@ -10,10 +12,6 @@
   <servlet>
     <servlet-name>TestServlet</servlet-name>
     <servlet-class>servlet.TestServlet</servlet-class>
-  </servlet>
-  <servlet>
-    <servlet-name>AddBusServlet</servlet-name>
-    <servlet-class>servlet.AddBusServlet</servlet-class>
   </servlet>
   <servlet>
     <servlet-name>ViewBusesServlet</servlet-name>
@@ -42,10 +40,6 @@
   <servlet>
     <servlet-name>BusDetailsServlet</servlet-name>
     <servlet-class>servlet.BusDetailsServlet</servlet-class>
-  </servlet>
-  <servlet>
-    <servlet-name>SearchBusServlet</servlet-name>
-    <servlet-class>servlet.BusSearchServlet</servlet-class>
   </servlet>
   <servlet>
     <servlet-name>ProcessBookingServlet</servlet-name>
@@ -78,10 +72,6 @@
   <servlet>
     <servlet-name>UpdateBusStatusServlet</servlet-name>
     <servlet-class>servlet.UpdateBusStatusServlet</servlet-class>
-  </servlet>
-  <servlet>
-    <servlet-name>UpdateBusServlet</servlet-name>
-    <servlet-class>servlet.UpdateBusServlet</servlet-class>
   </servlet>
   <servlet>
     <servlet-name>GetBusServlet</servlet-name>
@@ -159,7 +149,105 @@
     <servlet-name>DeleteBookingServlet</servlet-name>
     <servlet-class>servlet.DeleteBookingServlet</servlet-class>
   </servlet>
+  <servlet>
+    <servlet-name>ActivityLogServlet</servlet-name>
+    <servlet-class>servlet.ActivityLogServlet</servlet-class>
+  </servlet>
+  <servlet>
+    <servlet-name>ExportLogsServlet</servlet-name>
+    <servlet-class>servlet.ExportLogsServlet</servlet-class>
+  </servlet>
+  <servlet>
+    <servlet-name>FleetTrackingServlet</servlet-name>
+    <servlet-class>servlet.FleetTrackingServlet</servlet-class>
+  </servlet>
+  <servlet>
+    <servlet-name>UpdateLocationServlet</servlet-name>
+    <servlet-class>servlet.UpdateLocationServlet</servlet-class>
+  </servlet>
+  <servlet>
+    <servlet-name>MaintenanceServlet</servlet-name>
+    <servlet-class>servlet.MaintenanceServlet</servlet-class>
+  </servlet>
+  <servlet>
+    <servlet-name>ChatServlet</servlet-name>
+    <servlet-class>servlet.ChatServlet</servlet-class>
+  </servlet>
+  <servlet>
+    <servlet-name>BusLocationUpdateServlet</servlet-name>
+    <servlet-class>servlet.BusLocationUpdateServlet</servlet-class>
+  </servlet>
+  <servlet>
+    <servlet-name>BookingManagerServlet</servlet-name>
+    <servlet-class>servlet.BookingManagerServlet</servlet-class>
+  </servlet>
+  <servlet>
+    <servlet-name>TestBookingDataServlet</servlet-name>
+    <servlet-class>servlet.TestBookingDataServlet</servlet-class>
+  </servlet>
+  <servlet>
+    <servlet-name>MessageCenterServlet</servlet-name>
+    <servlet-class>servlet.MessageCenterServlet</servlet-class>
+  </servlet>
+  <servlet>
+    <servlet-name>RouteOptimizationServlet</servlet-name>
+    <servlet-class>servlet.RouteOptimizationServlet</servlet-class>
+  </servlet>
+  <servlet>
+    <servlet-name>TestRouteServlet</servlet-name>
+    <servlet-class>servlet.TestRouteServlet</servlet-class>
+  </servlet>
+  <servlet>
+    <servlet-name>TestWeatherServlet</servlet-name>
+    <servlet-class>servlet.TestWeatherServlet</servlet-class>
+  </servlet>
+  <servlet>
+    <servlet-name>WeatherDataServlet</servlet-name>
+    <servlet-class>servlet.WeatherDataServlet</servlet-class>
+  </servlet>
+  <servlet>
+    <servlet-name>LoyaltyServlet</servlet-name>
+    <servlet-class>servlet.LoyaltyServlet</servlet-class>
+  </servlet>
+  <servlet>
+    <servlet-name>NotificationServlet</servlet-name>
+    <servlet-class>servlet.NotificationServlet</servlet-class>
+  </servlet>
+  <servlet>
+    <servlet-name>TestUserLookupServlet</servlet-name>
+    <servlet-class>servlet.TestUserLookupServlet</servlet-class>
+  </servlet>
+  <servlet>
+    <servlet-name>TestLoyaltyConnectionServlet</servlet-name>
+    <servlet-class>servlet.TestLoyaltyConnectionServlet</servlet-class>
+  </servlet>
+  <servlet>
+    <servlet-name>MySQLPasswordTestServlet</servlet-name>
+    <servlet-class>servlet.MySQLPasswordTestServlet</servlet-class>
+  </servlet>
+  <servlet>
+    <servlet-name>CheckTableStructureServlet</servlet-name>
+    <servlet-class>servlet.CheckTableStructureServlet</servlet-class>
+  </servlet>
+  <servlet>
+    <servlet-name>PriceCalculationServlet</servlet-name>
+    <servlet-class>servlet.PriceCalculationServlet</servlet-class>
+  </servlet>
 
+    <!-- UpdateBusServlet Declaration -->
+    <servlet>
+      <servlet-name>UpdateBusServlet</servlet-name>
+      <servlet-class>servlet.UpdateBusServlet</servlet-class>
+    </servlet>
+
+  <!-- WebSocket Configuration -->
+  <servlet>
+    <servlet-name>WebSocket</servlet-name>
+    <servlet-class>org.apache.tomcat.websocket.server.WsSci</servlet-class>
+    <load-on-startup>1</load-on-startup>
+  </servlet>
+
+  <!-- Servlets Mapping -->
   <servlet-mapping>
     <servlet-name>LoginServlet</servlet-name>
     <url-pattern>/loginServlet</url-pattern>
@@ -167,10 +255,6 @@
   <servlet-mapping>
     <servlet-name>TestServlet</servlet-name>
     <url-pattern>/testServlet</url-pattern>
-  </servlet-mapping>
-  <servlet-mapping>
-    <servlet-name>AddBusServlet</servlet-name>
-    <url-pattern>/add-bus</url-pattern>
   </servlet-mapping>
   <servlet-mapping>
     <servlet-name>ViewBusesServlet</servlet-name>
@@ -199,10 +283,6 @@
   <servlet-mapping>
     <servlet-name>BusDetailsServlet</servlet-name>
     <url-pattern>/bus-details</url-pattern>
-  </servlet-mapping>
-  <servlet-mapping>
-    <servlet-name>SearchBusServlet</servlet-name>
-    <url-pattern>/search-bus</url-pattern>
   </servlet-mapping>
   <servlet-mapping>
     <servlet-name>ProcessBookingServlet</servlet-name>
@@ -235,10 +315,6 @@
   <servlet-mapping>
     <servlet-name>UpdateBusStatusServlet</servlet-name>
     <url-pattern>/update-bus-status</url-pattern>
-  </servlet-mapping>
-  <servlet-mapping>
-    <servlet-name>UpdateBusServlet</servlet-name>
-    <url-pattern>/update-bus</url-pattern>
   </servlet-mapping>
   <servlet-mapping>
     <servlet-name>GetBusServlet</servlet-name>
@@ -316,12 +392,105 @@
     <servlet-name>DeleteBookingServlet</servlet-name>
     <url-pattern>/delete-booking</url-pattern>
   </servlet-mapping>
+  <servlet-mapping>
+    <servlet-name>ActivityLogServlet</servlet-name>
+    <url-pattern>/activity-logs</url-pattern>
+  </servlet-mapping>
+  <servlet-mapping>
+    <servlet-name>ExportLogsServlet</servlet-name>
+    <url-pattern>/export-logs</url-pattern>
+  </servlet-mapping>
+  <servlet-mapping>
+    <servlet-name>FleetTrackingServlet</servlet-name>
+    <url-pattern>/fleet-tracking</url-pattern>
+  </servlet-mapping>
+  <servlet-mapping>
+    <servlet-name>UpdateLocationServlet</servlet-name>
+    <url-pattern>/update-location</url-pattern>
+  </servlet-mapping>
+  <servlet-mapping>
+    <servlet-name>MaintenanceServlet</servlet-name>
+    <url-pattern>/maintenance</url-pattern>
+  </servlet-mapping>
+  <servlet-mapping>
+    <servlet-name>ChatServlet</servlet-name>
+    <url-pattern>/chat</url-pattern>
+  </servlet-mapping>
+  <servlet-mapping>
+    <servlet-name>BusLocationUpdateServlet</servlet-name>
+    <url-pattern>/update-bus-location</url-pattern>
+  </servlet-mapping>
+  <servlet-mapping>
+    <servlet-name>BookingManagerServlet</servlet-name>
+    <url-pattern>/booking-manager</url-pattern>
+  </servlet-mapping>
+  <servlet-mapping>
+    <servlet-name>TestBookingDataServlet</servlet-name>
+    <url-pattern>/test-booking-data</url-pattern>
+  </servlet-mapping>
+  <servlet-mapping>
+    <servlet-name>MessageCenterServlet</servlet-name>
+    <url-pattern>/message-center</url-pattern>
+  </servlet-mapping>
+  <servlet-mapping>
+    <servlet-name>RouteOptimizationServlet</servlet-name>
+    <url-pattern>/optimizeRoute</url-pattern>
+  </servlet-mapping>
+  <servlet-mapping>
+    <servlet-name>TestRouteServlet</servlet-name>
+    <url-pattern>/test-route</url-pattern>
+  </servlet-mapping>
+  <servlet-mapping>
+    <servlet-name>TestWeatherServlet</servlet-name>
+    <url-pattern>/test-weather</url-pattern>
+  </servlet-mapping>
+  <servlet-mapping>
+    <servlet-name>WeatherDataServlet</servlet-name>
+    <url-pattern>/weather-data</url-pattern>
+  </servlet-mapping>
+  <servlet-mapping>
+    <servlet-name>LoyaltyServlet</servlet-name>
+    <url-pattern>/loyalty</url-pattern>
+  </servlet-mapping>
+  <servlet-mapping>
+    <servlet-name>NotificationServlet</servlet-name>
+    <url-pattern>/notifications</url-pattern>
+  </servlet-mapping>
+  <servlet-mapping>
+    <servlet-name>TestUserLookupServlet</servlet-name>
+    <url-pattern>/test-users-lookup</url-pattern>
+  </servlet-mapping>
+  <servlet-mapping>
+    <servlet-name>TestLoyaltyConnectionServlet</servlet-name>
+    <url-pattern>/test-loyalty-connection</url-pattern>
+  </servlet-mapping>
+  <servlet-mapping>
+    <servlet-name>MySQLPasswordTestServlet</servlet-name>
+    <url-pattern>/test-mysql-password</url-pattern>
+  </servlet-mapping>
+  <servlet-mapping>
+    <servlet-name>CheckTableStructureServlet</servlet-name>
+    <url-pattern>/check-tables</url-pattern>
+  </servlet-mapping>
+  <servlet-mapping>
+    <servlet-name>PriceCalculationServlet</servlet-name>
+    <url-pattern>/calculatePrice</url-pattern>
+  </servlet-mapping>
 
+    <!-- UpdateBusServlet Mapping -->
+    <servlet-mapping>
+      <servlet-name>UpdateBusServlet</servlet-name>
+      <url-pattern>/update-bus</url-pattern>
+    </servlet-mapping>
+
+  <!-- Session Configuration -->
   <session-config>
     <session-timeout>30</session-timeout>
   </session-config>
-  
+
+  <!-- Welcome Files -->
   <welcome-file-list>
+    <welcome-file>jsp/login.jsp</welcome-file>
     <welcome-file>index.jsp</welcome-file>
   </welcome-file-list>
 </web-app>

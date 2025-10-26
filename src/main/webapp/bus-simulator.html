@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Bus Location Simulator</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 2rem; background: #f5f5f5; }
+        .simulator { background: white; padding: 2rem; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        .bus-control { margin: 1rem 0; padding: 1rem; border: 1px solid #ddd; border-radius: 5px; }
+        button { padding: 0.5rem 1rem; margin: 0.25rem; background: #007bff; color: white; border: none; border-radius: 5px; cursor: pointer; }
+        button:hover { background: #0056b3; }
+        .status { margin: 1rem 0; padding: 1rem; background: #e9ecef; border-radius: 5px; }
+    </style>
+</head>
+<body>
+    <div class="simulator">
+        <h2>🚌 Bus Location Simulator</h2>
+        <p>Simulate real-time bus movements for testing the tracking system</p>
+        
+        <div class="bus-control">
+            <h3>SL-001 - Colombo to Kandy</h3>
+            <button onclick="moveBus('SL-001', 6.9271, 79.8612, 'Colombo - Kandy')">Start at Colombo</button>
+            <button onclick="moveBus('SL-001', 7.2906, 80.6337, 'Colombo - Kandy')">Move to Kandy</button>
+            <button onclick="stopBus('SL-001')">Stop Bus</button>
+        </div>
+        
+        <div class="bus-control">
+            <h3>SL-002 - Colombo to Galle</h3>
+            <button onclick="moveBus('SL-002', 6.9271, 79.8612, 'Colombo - Galle')">Start at Colombo</button>
+            <button onclick="moveBus('SL-002', 6.0535, 80.2210, 'Colombo - Galle')">Move to Galle</button>
+            <button onclick="stopBus('SL-002')">Stop Bus</button>
+        </div>
+        
+        <div class="bus-control">
+            <h3>SL-003 - Colombo to Jaffna</h3>
+            <button onclick="moveBus('SL-003', 6.9271, 79.8612, 'Colombo - Jaffna')">Start at Colombo</button>
+            <button onclick="moveBus('SL-003', 9.6615, 80.0255, 'Colombo - Jaffna')">Move to Jaffna</button>
+            <button onclick="stopBus('SL-003')">Stop Bus</button>
+        </div>
+        
+        <button onclick="startAutoSimulation()">🔄 Start Auto Simulation</button>
+        <button onclick="stopAutoSimulation()">⏹️ Stop Auto Simulation</button>
+        
+        <div class="status" id="status">
+            Ready to simulate bus movements...
+        </div>
+    </div>
+    
+    <script>
+        let simulationInterval;
+        let busPositions = {
+            'SL-001': { lat: 6.9271, lng: 79.8612, route: 'Colombo - Kandy' },
+            'SL-002': { lat: 6.9271, lng: 79.8612, route: 'Colombo - Galle' },
+            'SL-003': { lat: 6.9271, lng: 79.8612, route: 'Colombo - Jaffna' }
+        };
+        
+        function moveBus(busNumber, lat, lng, route) {
+            const speed = Math.random() * 60 + 20; // Random speed 20-80 km/h
+            const directions = ['North', 'South', 'East', 'West', 'Northeast', 'Northwest'];
+            const direction = directions[Math.floor(Math.random() * directions.length)];
+            
+            updateBusLocation(busNumber, lat, lng, speed, direction, 'Active', route);
+            busPositions[busNumber] = { lat, lng, route };
+        }
+        
+        function stopBus(busNumber) {
+            const pos = busPositions[busNumber];
+            updateBusLocation(busNumber, pos.lat, pos.lng, 0, 'Stationary', 'Inactive', pos.route);
+        }
+        
+        function updateBusLocation(busNumber, lat, lng, speed, direction, status, route) {
+            const formData = new FormData();
+            formData.append('busNumber', busNumber);
+            formData.append('latitude', lat);
+            formData.append('longitude', lng);
+            formData.append('speed', speed);
+            formData.append('direction', direction);
+            formData.append('status', status);
+            formData.append('route', route);
+            
+            fetch('/update-bus-location', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                const statusDiv = document.getElementById('status');
+                if (data.success) {
+                    statusDiv.innerHTML = `✅ ${busNumber} updated: ${lat.toFixed(4)}, ${lng.toFixed(4)} - Speed: ${speed.toFixed(1)} km/h`;
+                    statusDiv.style.background = '#d4edda';
+                } else {
+                    statusDiv.innerHTML = `❌ Failed to update ${busNumber}: ${data.message}`;
+                    statusDiv.style.background = '#f8d7da';
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                document.getElementById('status').innerHTML = `❌ Network error: ${error.message}`;
+            });
+        }
+        
+        function startAutoSimulation() {
+            stopAutoSimulation(); // Stop any existing simulation
+            
+            simulationInterval = setInterval(() => {
+                Object.keys(busPositions).forEach(busNumber => {
+                    const pos = busPositions[busNumber];
+                    // Simulate small movements
+                    const newLat = pos.lat + (Math.random() - 0.5) * 0.01;
+                    const newLng = pos.lng + (Math.random() - 0.5) * 0.01;
+                    const speed = Math.random() * 60 + 20;
+                    
+                    moveBus(busNumber, newLat, newLng, pos.route);
+                });
+            }, 3000); // Update every 3 seconds
+            
+            document.getElementById('status').innerHTML = '🔄 Auto simulation started - buses moving every 3 seconds';
+            document.getElementById('status').style.background = '#cce5ff';
+        }
+        
+        function stopAutoSimulation() {
+            if (simulationInterval) {
+                clearInterval(simulationInterval);
+                simulationInterval = null;
+                document.getElementById('status').innerHTML = '⏹️ Auto simulation stopped';
+                document.getElementById('status').style.background = '#e9ecef';
+            }
+        }
+    </script>
+</body>
+</html>

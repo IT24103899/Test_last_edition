@@ -5,6 +5,7 @@ import java.sql.Timestamp;
 
 public class Booking {
     private int bookingId;
+    private int originalBookingId;  // New field for book_manager_table
     private String username;
     private String busId;
     private String route;
@@ -18,6 +19,7 @@ public class Booking {
     private double serviceFee;
     private String status;
     private Timestamp bookingDate;
+    private Timestamp lastModified;  // New field for book_manager_table
 
     // Constructors
     public Booking() {}
@@ -78,4 +80,10 @@ public class Booking {
 
     public Timestamp getBookingDate() { return bookingDate; }
     public void setBookingDate(Timestamp bookingDate) { this.bookingDate = bookingDate; }
+
+    public int getOriginalBookingId() { return originalBookingId; }
+    public void setOriginalBookingId(int originalBookingId) { this.originalBookingId = originalBookingId; }
+
+    public Timestamp getLastModified() { return lastModified; }
+    public void setLastModified(Timestamp lastModified) { this.lastModified = lastModified; }
 }

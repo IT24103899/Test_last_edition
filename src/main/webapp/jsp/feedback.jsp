@@ -199,6 +199,8 @@
     </style>
 </head>
 <body>
+    <%@ include file="includes/passenger-navbar.jsp" %>
+    
     <div class="feedback-container">
         <div class="feedback-header">
             <h1><i class="fas fa-comment-alt"></i> Submit Feedback</h1>
@@ -333,5 +335,7 @@
             });
         });
     </script>
+    <%@ include file="includes/footer.jsp" %>
+
 </body>
 </html>

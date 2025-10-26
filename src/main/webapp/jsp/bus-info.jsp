@@ -1,5 +1,5 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
-<%@ page import="dao.BusDAO, model.Bus, java.util.List" %>
+<%@ page import="dao.BusDAO, model.Bus, java.util.List, java.util.ArrayList" %>
 <%
     String userRole = (String) session.getAttribute("userRole");
     if (session.getAttribute("loggedInUser") == null || !"admin".equals(userRole)) {
@@ -9,293 +9,208 @@
 
     // Load buses directly from DAO
     BusDAO busDAO = new BusDAO();
-    List<Bus> buses = busDAO.getAllBuses();
+    List<Bus> buses = new ArrayList<>();
+    try {
+        buses = busDAO.getAllBuses();
+        System.out.println("✅ Loaded " + buses.size() + " buses from database");
+    } catch (Exception e) {
+        System.err.println("❌ Error loading buses: " + e.getMessage());
+        e.printStackTrace();
+    }
 %>
 <!DOCTYPE html>
 <html>
 <head>
-    <title>Fleet Operations Center - Premium Travel</title>
+    <title>Fleet Management - Bus System</title>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
     <style>
         :root {
-            --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
-            --neon-blue: linear-gradient(135deg, #00d4ff 0%, #090979 100%);
-            --neon-pink: linear-gradient(135deg, #ff0844 0%, #ffb199 100%);
-            --neon-green: linear-gradient(135deg, #00ff88 0%, #00b4db 100%);
-            --neon-purple: linear-gradient(135deg, #a29bfe 0%, #6c5ce7 100%);
-            --neon-orange: linear-gradient(135deg, #fdcb6e 0%, #e17055 100%);
-            --cosmic-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 25%, #f093fb 50%, #f5576c 75%, #4facfe 100%);
-            --glass-bg: rgba(255, 255, 255, 0.08);
-            --glass-border: rgba(255, 255, 255, 0.12);
+            --primary: #1e40af;
+            --primary-dark: #1e3a8a;
+            --secondary: #64748b;
+            --success: #059669;
+            --warning: #d97706;
+            --danger: #dc2626;
+            --light: #f8fafc;
+            --white: #ffffff;
+            --gray-50: #f9fafb;
+            --gray-100: #f3f4f6;
+            --gray-200: #e5e7eb;
+            --gray-300: #d1d5db;
+            --gray-600: #4b5563;
+            --gray-800: #1f2937;
+            --gray-900: #111827;
         }
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
         body {
-            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-            background-image: url('https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?ixlib=rb-4.0.3&auto=format&fit=crop&w=2069&q=80');
-            background-size: cover;
-            background-position: center;
-            background-attachment: fixed;
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.7)), 
+                        url('https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?ixlib=rb-4.0.3&auto=format&fit=crop&w=2070&q=80') center/cover fixed;
             min-height: 100vh;
+            color: var(--gray-800);
             position: relative;
-            overflow-x: hidden;
         }
         
         body::before {
             content: '';
             position: fixed;
-            top: 0; left: 0; width: 100%; height: 100%;
-            background: linear-gradient(135deg, rgba(102, 126, 234, 0.9), rgba(118, 75, 162, 0.85), rgba(240, 147, 251, 0.8));
-            z-index: -1;
-            animation: cosmicFlow 12s ease-in-out infinite;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(45deg, rgba(30, 64, 175, 0.1) 0%, rgba(5, 150, 105, 0.1) 100%);
+            pointer-events: none;
+            z-index: 1;
         }
         
-        @keyframes cosmicFlow {
-            0%, 100% { background: linear-gradient(135deg, rgba(102, 126, 234, 0.9), rgba(118, 75, 162, 0.85)); }
-            25% { background: linear-gradient(135deg, rgba(240, 147, 251, 0.85), rgba(245, 87, 108, 0.9)); }
-            50% { background: linear-gradient(135deg, rgba(79, 172, 254, 0.85), rgba(0, 242, 254, 0.9)); }
-            75% { background: linear-gradient(135deg, rgba(0, 255, 136, 0.85), rgba(0, 180, 219, 0.9)); }
-        }
-
-        .dashboard {
-            display: flex;
-            min-height: 100vh;
-            position: relative;
-        }
-
-        .sidebar {
-            width: 320px;
-            background: var(--glass-bg);
-            backdrop-filter: blur(30px);
-            border-right: 1px solid var(--glass-border);
-            position: fixed;
-            height: 100vh;
-            overflow-y: auto;
+        /* Navbar Styles */
+        .navbar {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--gray-200);
+            padding: 1rem 0;
+            position: sticky;
+            top: 0;
             z-index: 1000;
-            box-shadow: 
-                0 25px 80px rgba(0, 0, 0, 0.3),
-                inset 0 1px 0 rgba(255, 255, 255, 0.1);
-        }
-
-        .sidebar-header {
-            padding: 2.5rem 2rem;
-            border-bottom: 1px solid var(--glass-border);
-            background: rgba(255, 255, 255, 0.05);
-            position: relative;
-            overflow: hidden;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
         }
         
-        .sidebar-header::before {
-            content: '';
-            position: absolute;
-            top: 0; left: 0; right: 0;
-            height: 3px;
-            background: var(--cosmic-gradient);
-            animation: headerGlow 4s ease-in-out infinite;
+        .nav-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
         }
         
-        .sidebar h2 {
+        .nav-brand {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary);
+            text-decoration: none;
+        }
+        
+        .nav-menu {
+            display: flex;
+            list-style: none;
+            gap: 1.5rem;
+            align-items: center;
+        }
+        
+        .nav-link {
+            color: var(--gray-600);
+            text-decoration: none;
+            font-weight: 500;
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            transition: all 0.2s;
+            font-size: 0.9rem;
+        }
+        
+        .nav-link:hover, .nav-link.active {
+            color: var(--primary);
+            background: rgba(30, 64, 175, 0.1);
+        }
+        
+        .user-menu {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--white);
+            font-weight: 600;
+        }
+        
+        .user-info {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .user-name {
+            font-weight: 600;
+            color: var(--gray-800);
+        }
+        
+        .user-role {
+            font-size: 0.75rem;
+            color: var(--gray-600);
+            text-transform: uppercase;
+        }
+        
+        .btn {
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 500;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: all 0.2s;
+            font-size: 0.875rem;
+        }
+        
+        .btn-sm {
+            padding: 0.375rem 0.75rem;
+            font-size: 0.75rem;
+        }
+        
+        .btn-danger {
+            background: var(--danger);
             color: white;
-            font-size: 1.6rem;
-            font-weight: 800;
-            text-shadow: 0 2px 20px rgba(0, 0, 0, 0.5);
+        }
+        
+        .btn-danger:hover {
+            background: #dc2626;
+        }
+        
+        .admin-content {
+            position: relative;
+            z-index: 2;
+            padding: 2rem;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        .page-header {
+            margin-bottom: 2rem;
+        }
+        
+        .page-header h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--white);
+            margin-bottom: 0.5rem;
             display: flex;
             align-items: center;
             gap: 0.75rem;
         }
         
-        .sidebar h2 i {
-            font-size: 2rem;
-            background: var(--neon-green);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-            animation: iconPulse 3s ease-in-out infinite;
-        }
-
-        .sidebar ul {
-            list-style: none;
-            padding: 1.5rem 0;
-        }
-
-        .sidebar li {
-            margin: 0.5rem 1.5rem;
-        }
-
-        .sidebar a {
-            display: flex;
-            align-items: center;
-            padding: 1rem 1.5rem;
-            color: rgba(255, 255, 255, 0.85);
-            text-decoration: none;
-            border-radius: 15px;
-            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-            font-weight: 600;
-            font-size: 0.95rem;
-            position: relative;
-            overflow: hidden;
-            margin-bottom: 0.25rem;
-        }
-        
-        .sidebar a::before {
-            content: '';
-            position: absolute;
-            top: 0; left: -100%; width: 100%; height: 100%;
-            background: var(--neon-green);
-            transition: all 0.4s ease;
-            z-index: -1;
-            border-radius: 15px;
-        }
-
-        .sidebar a:hover::before,
-        .sidebar a.active::before {
-            left: 0;
-        }
-        
-        .sidebar a:hover,
-        .sidebar a.active {
-            color: white;
-            transform: translateX(10px) scale(1.02);
-            box-shadow: 
-                0 15px 40px rgba(0, 255, 136, 0.4),
-                0 0 30px rgba(0, 255, 136, 0.3);
-            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
-        }
-
-        .sidebar a i {
-            margin-right: 1rem;
-            width: 24px;
+        .page-header p {
+            color: rgba(255, 255, 255, 0.8);
             font-size: 1.1rem;
-            text-align: center;
-            transition: all 0.3s ease;
         }
-        
-        .sidebar a:hover i {
-            transform: scale(1.2) rotate(5deg);
-            filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.6));
-        }
-
-        .main-content {
-            flex: 1;
-            margin-left: 320px;
-            padding: 2rem;
-            overflow-y: auto;
-            min-height: 100vh;
-        }
-
-        .header {
-            background: var(--glass-bg);
-            backdrop-filter: blur(30px);
-            padding: 2rem 2.5rem;
-            border-radius: 25px;
-            box-shadow: 
-                0 25px 80px rgba(0, 0, 0, 0.2),
-                inset 0 1px 0 rgba(255, 255, 255, 0.1);
-            border: 1px solid var(--glass-border);
-            margin-bottom: 2rem;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            position: relative;
-            overflow: hidden;
-        }
-        
-        .header::before {
-            content: '';
-            position: absolute;
-            top: 0; left: 0; right: 0;
-            height: 4px;
-            background: var(--cosmic-gradient);
-            border-radius: 25px 25px 0 0;
-        }
-
-        .header h1 {
-            font-size: 2.5rem;
-            font-weight: 900;
-            background: var(--cosmic-gradient);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-            text-shadow: 0 2px 20px rgba(0, 0, 0, 0.3);
-            animation: titleShimmer 5s ease-in-out infinite;
-            display: flex;
-            align-items: center;
-            gap: 1rem;
-        }
-        
-        .header h1 i {
-            font-size: 2.2rem;
-            animation: busIcon 4s ease-in-out infinite;
-        }
-        
-        @keyframes busIcon {
-            0%, 100% { transform: rotate(0deg) scale(1); }
-            50% { transform: rotate(5deg) scale(1.1); }
-        }
-
-        .user-info {
-            display: flex;
-            align-items: center;
-            gap: 1rem;
-            color: white;
-            font-weight: 600;
-            background: rgba(255, 255, 255, 0.1);
-            padding: 1rem 1.5rem;
-            border-radius: 50px;
-            backdrop-filter: blur(15px);
-            border: 1px solid var(--glass-border);
-            transition: all 0.3s ease;
-        }
-
-        .user-avatar {
-            width: 50px;
-            height: 50px;
-            border-radius: 50%;
-            background: var(--neon-green);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: white;
-            font-size: 1.3rem;
-            border: 2px solid rgba(255, 255, 255, 0.3);
-            box-shadow: 0 0 20px rgba(0, 255, 136, 0.4);
-        }
-
-        .role-badge {
-            background: var(--neon-pink);
-            color: white;
-            padding: 0.6rem 1.2rem;
-            border-radius: 25px;
-            font-size: 0.8rem;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.8px;
-            box-shadow: 0 0 20px rgba(255, 8, 68, 0.4);
-            border: 1px solid rgba(255, 255, 255, 0.2);
-        }
-
-        .logout-btn {
-            background: var(--neon-orange);
-            color: white;
-            padding: 0.75rem 1.5rem;
-            border-radius: 25px;
-            text-decoration: none;
-            font-weight: 600;
-            transition: all 0.3s ease;
-            border: 1px solid rgba(255, 255, 255, 0.2);
-            box-shadow: 0 0 20px rgba(253, 203, 110, 0.3);
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-        }
-
-        .logout-btn:hover {
-            transform: translateY(-3px) scale(1.05);
-            box-shadow: 0 15px 40px rgba(253, 203, 110, 0.5);
-            background: var(--neon-pink);
-        }
-
         .stats-section {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
@@ -304,98 +219,48 @@
         }
 
         .stat-card {
-            background: var(--glass-bg);
-            backdrop-filter: blur(30px);
-            border-radius: 20px;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
             padding: 2rem;
-            box-shadow: 
-                0 25px 80px rgba(0, 0, 0, 0.2),
-                inset 0 1px 0 rgba(255, 255, 255, 0.1);
-            border: 1px solid var(--glass-border);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+            border: 1px solid rgba(255, 255, 255, 0.3);
             text-align: center;
-            position: relative;
-            overflow: hidden;
-            transition: all 0.4s ease;
-            cursor: pointer;
+            transition: all 0.3s ease;
         }
         
         .stat-card:hover {
-            transform: translateY(-8px) scale(1.02);
-            box-shadow: 
-                0 35px 100px rgba(0, 0, 0, 0.3),
-                0 0 40px rgba(255, 255, 255, 0.1);
-            background: rgba(255, 255, 255, 0.12);
-        }
-
-        .stat-card::before {
-            content: '';
-            position: absolute;
-            top: 0; left: 0; right: 0;
-            height: 4px;
-            border-radius: 20px 20px 0 0;
-            animation: cardGlow 4s ease-in-out infinite;
-        }
-
-        .stat-card.total::before { 
-            background: var(--neon-green);
-            box-shadow: 0 0 15px rgba(0, 255, 136, 0.6);
-        }
-        .stat-card.active::before { 
-            background: var(--neon-blue);
-            box-shadow: 0 0 15px rgba(0, 212, 255, 0.6);
-        }
-        .stat-card.maintenance::before { 
-            background: var(--neon-orange);
-            box-shadow: 0 0 15px rgba(253, 203, 110, 0.6);
-        }
-        .stat-card.routes::before { 
-            background: var(--neon-purple);
-            box-shadow: 0 0 15px rgba(162, 155, 254, 0.6);
+            transform: translateY(-5px);
+            box-shadow: 0 12px 35px rgba(0, 0, 0, 0.2);
         }
 
         .stat-number {
             font-size: 2.5rem;
-            font-weight: 900;
-            color: white;
+            font-weight: 700;
             margin: 1rem 0;
-            text-shadow: 0 2px 20px rgba(0, 0, 0, 0.5);
-            background: var(--cosmic-gradient);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-            animation: numberPulse 3s ease-in-out infinite;
         }
+        
+        .stat-card.total .stat-number { color: var(--success); }
+        .stat-card.active .stat-number { color: var(--primary); }
+        .stat-card.maintenance .stat-number { color: var(--warning); }
+        .stat-card.routes .stat-number { color: var(--danger); }
 
         .stat-label {
-            color: rgba(255, 255, 255, 0.9);
-            font-weight: 700;
-            font-size: 0.85rem;
+            color: var(--gray-600);
+            font-weight: 600;
+            font-size: 0.9rem;
             text-transform: uppercase;
-            letter-spacing: 1px;
-            text-shadow: 0 1px 10px rgba(0, 0, 0, 0.3);
+            letter-spacing: 0.5px;
         }
 
         .actions-section {
-            background: var(--glass-bg);
-            backdrop-filter: blur(30px);
-            border-radius: 25px;
-            padding: 2.5rem;
-            box-shadow: 
-                0 25px 80px rgba(0, 0, 0, 0.2),
-                inset 0 1px 0 rgba(255, 255, 255, 0.1);
-            border: 1px solid var(--glass-border);
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 2rem;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+            border: 1px solid rgba(255, 255, 255, 0.3);
             margin-bottom: 2rem;
-            position: relative;
-            overflow: hidden;
-        }
-
-        .actions-section::before {
-            content: '';
-            position: absolute;
-            top: 0; left: 0; right: 0;
-            height: 4px;
-            background: var(--cosmic-gradient);
-            border-radius: 25px 25px 0 0;
         }
 
         .actions-header {
@@ -406,43 +271,36 @@
         }
 
         .actions-header h2 {
-            color: white;
-            font-size: 1.8rem;
-            font-weight: 800;
-            text-shadow: 0 2px 15px rgba(0, 0, 0, 0.3);
+            color: var(--gray-800);
+            font-size: 1.5rem;
+            font-weight: 700;
             display: flex;
             align-items: center;
             gap: 0.75rem;
         }
         
         .actions-header h2 i {
-            background: var(--neon-green);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
+            color: var(--primary);
         }
 
         .add-bus-btn {
-            background: var(--neon-green);
+            background: var(--primary);
             color: white;
             border: none;
             padding: 1rem 2rem;
-            border-radius: 25px;
-            font-weight: 700;
+            border-radius: 8px;
+            font-weight: 600;
             cursor: pointer;
             transition: all 0.3s ease;
             display: flex;
             align-items: center;
             gap: 0.75rem;
             font-size: 1rem;
-            box-shadow: 0 0 25px rgba(0, 255, 136, 0.4);
-            border: 1px solid rgba(255, 255, 255, 0.2);
         }
 
         .add-bus-btn:hover {
-            transform: translateY(-3px) scale(1.05);
-            box-shadow: 0 15px 40px rgba(0, 255, 136, 0.6);
-            background: var(--neon-blue);
+            background: var(--primary-dark);
+            transform: translateY(-2px);
         }
 
         .search-filter {
@@ -461,25 +319,22 @@
         .search-box input {
             width: 100%;
             padding: 1rem 1.5rem 1rem 3.5rem;
-            border: 2px solid rgba(255, 255, 255, 0.3);
-            border-radius: 25px;
+            border: 2px solid var(--gray-300);
+            border-radius: 8px;
             font-size: 1rem;
-            background: rgba(255, 255, 255, 0.1);
-            backdrop-filter: blur(15px);
-            color: white;
+            background: var(--white);
+            color: var(--gray-800);
             transition: all 0.3s ease;
         }
         
         .search-box input::placeholder {
-            color: rgba(255, 255, 255, 0.7);
+            color: var(--gray-500);
         }
 
         .search-box input:focus {
             outline: none;
-            border-color: #00ff88;
-            background: rgba(255, 255, 255, 0.15);
-            box-shadow: 0 0 25px rgba(0, 255, 136, 0.4);
-            transform: translateY(-2px);
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(30, 64, 175, 0.1);
         }
 
         .search-box i {
@@ -487,34 +342,31 @@
             left: 1.25rem;
             top: 50%;
             transform: translateY(-50%);
-            color: rgba(255, 255, 255, 0.7);
+            color: var(--gray-500);
             font-size: 1.1rem;
         }
 
         .filter-select {
             padding: 1rem 1.5rem;
-            border: 2px solid rgba(255, 255, 255, 0.3);
-            border-radius: 25px;
+            border: 2px solid var(--gray-300);
+            border-radius: 8px;
             font-size: 1rem;
-            background: rgba(255, 255, 255, 0.1);
-            backdrop-filter: blur(15px);
-            color: white;
+            background: var(--white);
+            color: var(--gray-800);
             cursor: pointer;
             transition: all 0.3s ease;
             min-width: 180px;
         }
         
         .filter-select option {
-            background: rgba(0, 0, 0, 0.9);
-            color: white;
+            background: var(--white);
+            color: var(--gray-800);
         }
 
         .filter-select:focus {
             outline: none;
-            border-color: #00ff88;
-            background: rgba(255, 255, 255, 0.15);
-            box-shadow: 0 0 25px rgba(0, 255, 136, 0.4);
-            transform: translateY(-2px);
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(30, 64, 175, 0.1);
         }
 
         .buses-grid {
@@ -525,137 +377,48 @@
         }
         
         .bus-card {
-            background: linear-gradient(145deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.02));
-            backdrop-filter: blur(40px);
-            border-radius: 18px;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 12px;
             padding: 1rem;
-            border: 2px solid transparent;
-            background-clip: padding-box;
-            position: relative;
-            overflow: hidden;
-            transition: all 0.6s cubic-bezier(0.23, 1, 0.32, 1);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            transition: all 0.3s ease;
             cursor: pointer;
-            box-shadow: 
-                0 10px 30px rgba(0, 0, 0, 0.15),
-                inset 0 1px 0 rgba(255, 255, 255, 0.1),
-                0 0 0 1px rgba(255, 255, 255, 0.05);
-        }
-        
-        .bus-card::before {
-            content: '';
-            position: absolute;
-            top: 0; left: 0; right: 0; bottom: 0;
-            background: conic-gradient(from 0deg, transparent, var(--neon-green), transparent, var(--neon-blue), transparent);
-            border-radius: 18px;
-            padding: 2px;
-            mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-            mask-composite: xor;
-            -webkit-mask-composite: xor;
-            animation: holographicBorder 4s linear infinite;
-            opacity: 0;
-            transition: opacity 0.6s ease;
-        }
-        
-        .bus-card::after {
-            content: '';
-            position: absolute;
-            top: -50%; left: -50%; width: 200%; height: 200%;
-            background: radial-gradient(circle, rgba(255, 255, 255, 0.1) 0%, transparent 70%);
-            transform: scale(0);
-            transition: transform 0.6s ease;
-            pointer-events: none;
-        }
-        
-        .bus-card.active {
-            border-image: linear-gradient(145deg, rgba(0, 255, 136, 0.3), rgba(0, 180, 219, 0.2)) 1;
-        }
-        
-        .bus-card.maintenance {
-            border-image: linear-gradient(145deg, rgba(253, 203, 110, 0.3), rgba(225, 112, 85, 0.2)) 1;
-        }
-        
-        .bus-card.inactive {
-            border-image: linear-gradient(145deg, rgba(255, 8, 68, 0.3), rgba(255, 177, 153, 0.2)) 1;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
         }
         
         .bus-card:hover {
-            transform: translateY(-10px) rotateX(3deg) rotateY(3deg) scale(1.02);
-            box-shadow: 
-                0 25px 80px rgba(0, 0, 0, 0.25),
-                0 0 60px rgba(255, 255, 255, 0.1),
-                inset 0 1px 0 rgba(255, 255, 255, 0.2);
-            background: linear-gradient(145deg, rgba(255, 255, 255, 0.15), rgba(255, 255, 255, 0.05));
-        }
-        
-        .bus-card:hover::before {
-            opacity: 1;
-        }
-        
-        .bus-card:hover::after {
-            transform: scale(1);
-        }
-        
-        @keyframes holographicBorder {
-            0% { transform: rotate(0deg); }
-            100% { transform: rotate(360deg); }
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
         }
         
         .bus-icon {
             width: 50px;
             height: 50px;
             border-radius: 50%;
-            background: var(--neon-green);
             display: flex;
             align-items: center;
             justify-content: center;
             font-size: 1.3rem;
             color: white;
             margin: 0 auto 1rem;
-            border: 2px solid transparent;
-            background-clip: padding-box;
-            position: relative;
-            overflow: hidden;
-            transition: all 0.6s cubic-bezier(0.23, 1, 0.32, 1);
-        }
-        
-        .bus-icon::before {
-            content: '';
-            position: absolute;
-            top: -2px; left: -2px; right: -2px; bottom: -2px;
-            background: conic-gradient(from 0deg, var(--neon-green), var(--neon-blue), var(--neon-purple), var(--neon-green));
-            border-radius: 50%;
-            z-index: -1;
-            animation: iconRotate 3s linear infinite;
+            transition: all 0.3s ease;
         }
         
         .bus-icon.active {
-            background: linear-gradient(145deg, #00ff88, #00d4aa);
-            box-shadow: 
-                0 0 40px rgba(0, 255, 136, 0.6),
-                inset 0 2px 10px rgba(255, 255, 255, 0.2);
+            background: var(--success);
         }
         
         .bus-icon.maintenance {
-            background: linear-gradient(145deg, #fdcb6e, #e17055);
-            box-shadow: 
-                0 0 40px rgba(253, 203, 110, 0.6),
-                inset 0 2px 10px rgba(255, 255, 255, 0.2);
+            background: var(--warning);
         }
         
         .bus-icon.inactive {
-            background: linear-gradient(145deg, #ff0844, #ff6b9d);
-            box-shadow: 
-                0 0 40px rgba(255, 8, 68, 0.6),
-                inset 0 2px 10px rgba(255, 255, 255, 0.2);
+            background: var(--danger);
         }
         
         .bus-card:hover .bus-icon {
-            transform: scale(1.08) rotateY(10deg);
-        }
-        
-        @keyframes iconRotate {
-            0% { transform: rotate(0deg); }
-            100% { transform: rotate(360deg); }
+            transform: scale(1.1);
         }
         
         .bus-info {
@@ -667,37 +430,17 @@
         .bus-number {
             font-size: 0.95rem;
             font-weight: 700;
-            background: linear-gradient(145deg, #ffffff, #e0e0e0);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
+            color: var(--gray-800);
             margin-bottom: 0.4rem;
-            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
             letter-spacing: 0.2px;
-            position: relative;
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
         }
         
-        .bus-number::after {
-            content: '';
-            position: absolute;
-            bottom: -4px; left: 50%;
-            width: 0; height: 2px;
-            background: var(--cosmic-gradient);
-            transform: translateX(-50%);
-            transition: width 0.4s ease;
-            border-radius: 2px;
-        }
-        
-        .bus-card:hover .bus-number::after {
-            width: 100%;
-        }
-        
         .bus-route {
             font-size: 0.75rem;
-            color: rgba(255, 255, 255, 0.9);
+            color: var(--gray-600);
             margin-bottom: 0.75rem;
             font-weight: 500;
             letter-spacing: 0.1px;
@@ -713,50 +456,38 @@
             font-weight: 700;
             text-transform: uppercase;
             letter-spacing: 0.5px;
-            border: 2px solid transparent;
-            backdrop-filter: blur(15px);
             display: inline-block;
             margin-bottom: 0.75rem;
-            position: relative;
-            overflow: hidden;
-            transition: all 0.4s ease;
         }
         
-        .status-tag::before {
-            content: '';
-            position: absolute;
-            top: 0; left: -100%; width: 100%; height: 100%;
-            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
-            transition: left 0.6s ease;
+        .bus-details {
+            background: var(--gray-50);
+            padding: 1rem;
+            border-radius: 8px;
+            margin: 1rem 0;
+            font-size: 0.875rem;
+            color: var(--gray-700);
         }
         
-        .bus-card:hover .status-tag::before {
-            left: 100%;
+        .bus-details div {
+            margin-bottom: 0.5rem;
+        }
+        
+        .bus-details div:last-child {
+            margin-bottom: 0;
         }
 
         .status-active { 
-            background: linear-gradient(145deg, rgba(0, 255, 136, 0.3), rgba(0, 212, 170, 0.2));
-            color: #00d4aa;
-            border-color: rgba(0, 255, 136, 0.4);
-            box-shadow: 
-                0 0 25px rgba(0, 255, 136, 0.4),
-                inset 0 1px 0 rgba(255, 255, 255, 0.2);
+            background: rgba(5, 150, 105, 0.1);
+            color: var(--success);
         }
         .status-maintenance { 
-            background: linear-gradient(145deg, rgba(253, 203, 110, 0.3), rgba(225, 112, 85, 0.2));
-            color: #fdcb6e;
-            border-color: rgba(253, 203, 110, 0.4);
-            box-shadow: 
-                0 0 25px rgba(253, 203, 110, 0.4),
-                inset 0 1px 0 rgba(255, 255, 255, 0.2);
+            background: rgba(217, 119, 6, 0.1);
+            color: var(--warning);
         }
         .status-inactive { 
-            background: linear-gradient(145deg, rgba(255, 8, 68, 0.3), rgba(255, 107, 157, 0.2));
-            color: #ff6b9d;
-            border-color: rgba(255, 8, 68, 0.4);
-            box-shadow: 
-                0 0 25px rgba(255, 8, 68, 0.4),
-                inset 0 1px 0 rgba(255, 255, 255, 0.2);
+            background: rgba(220, 38, 38, 0.1);
+            color: var(--danger);
         }
 
         .card-actions {
@@ -769,96 +500,59 @@
         .btn-edit, .btn-delete {
             flex: 1;
             padding: 0.5rem 0.75rem;
-            border: 2px solid transparent;
-            border-radius: 12px;
+            border: none;
+            border-radius: 6px;
             cursor: pointer;
             font-size: 0.65rem;
-            font-weight: 700;
-            transition: all 0.5s cubic-bezier(0.23, 1, 0.32, 1);
+            font-weight: 600;
+            transition: all 0.3s ease;
             display: flex;
             align-items: center;
             justify-content: center;
             gap: 0.4rem;
-            backdrop-filter: blur(20px);
-            position: relative;
-            overflow: hidden;
             text-transform: uppercase;
             letter-spacing: 0.2px;
         }
-        
-        .btn-edit::before, .btn-delete::before {
-            content: '';
-            position: absolute;
-            top: 0; left: -100%; width: 100%; height: 100%;
-            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
-            transition: left 0.6s ease;
-        }
-        
-        .btn-edit:hover::before, .btn-delete:hover::before {
-            left: 100%;
-        }
 
         .btn-edit {
-            background: linear-gradient(145deg, rgba(0, 255, 136, 0.8), rgba(0, 212, 219, 0.6));
+            background: var(--primary);
             color: white;
-            border-color: rgba(0, 255, 136, 0.3);
-            box-shadow: 
-                0 0 30px rgba(0, 255, 136, 0.4),
-                inset 0 1px 0 rgba(255, 255, 255, 0.2);
         }
 
         .btn-edit:hover {
-            transform: translateY(-3px) scale(1.05) rotateX(5deg);
-            box-shadow: 
-                0 10px 30px rgba(0, 255, 136, 0.6),
-                0 0 40px rgba(0, 212, 255, 0.3),
-                inset 0 1px 0 rgba(255, 255, 255, 0.3);
-            background: linear-gradient(145deg, rgba(0, 212, 255, 0.8), rgba(79, 172, 254, 0.6));
+            background: var(--primary-dark);
+            transform: translateY(-2px);
         }
 
         .btn-delete {
-            background: linear-gradient(145deg, rgba(255, 8, 68, 0.8), rgba(255, 107, 157, 0.6));
+            background: var(--danger);
             color: white;
-            border-color: rgba(255, 8, 68, 0.3);
-            box-shadow: 
-                0 0 30px rgba(255, 8, 68, 0.4),
-                inset 0 1px 0 rgba(255, 255, 255, 0.2);
         }
 
         .btn-delete:hover {
-            transform: translateY(-3px) scale(1.05) rotateX(5deg);
-            box-shadow: 
-                0 10px 30px rgba(255, 8, 68, 0.6),
-                0 0 40px rgba(253, 203, 110, 0.3),
-                inset 0 1px 0 rgba(255, 255, 255, 0.3);
-            background: linear-gradient(145deg, rgba(253, 203, 110, 0.8), rgba(225, 112, 85, 0.6));
+            background: #dc2626;
+            transform: translateY(-2px);
         }
 
-        @keyframes headerGlow {
-            0%, 100% { opacity: 1; }
-            50% { opacity: 0.7; }
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .admin-content {
+                padding: 1rem;
+            }
+            
+            .stats-section {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .search-filter {
+                flex-direction: column;
+            }
         }
         
-        @keyframes iconPulse {
-            0%, 100% { transform: scale(1); }
-            50% { transform: scale(1.1); }
-        }
-        
-        @keyframes titleShimmer {
-            0%, 100% { background: var(--cosmic-gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
-            25% { background: var(--neon-green); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
-            50% { background: var(--neon-blue); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
-            75% { background: var(--neon-purple); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
-        }
-        
-        @keyframes cardGlow {
-            0%, 100% { opacity: 1; }
-            50% { opacity: 0.7; }
-        }
-        
-        @keyframes numberPulse {
-            0%, 100% { transform: scale(1); }
-            50% { transform: scale(1.05); }
+        @media (max-width: 480px) {
+            .stats-section {
+                grid-template-columns: 1fr;
+            }
         }
         
         /* Modal Styles */
@@ -870,21 +564,21 @@
             top: 0;
             width: 100%;
             height: 100%;
-            background: rgba(0, 0, 0, 0.8);
-            backdrop-filter: blur(10px);
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(5px);
         }
         
         .modal-content {
-            background: var(--glass-bg);
-            backdrop-filter: blur(30px);
-            margin: 5% auto;
-            padding: 2.5rem;
-            border: 1px solid var(--glass-border);
-            border-radius: 25px;
-            width: 90%;
-            max-width: 500px;
+            background: var(--white);
+            margin: 2% auto;
+            padding: 1.5rem;
+            border-radius: 12px;
+            width: 95%;
+            max-width: 400px;
+            max-height: 90vh;
+            overflow-y: auto;
             position: relative;
-            animation: modalSlideIn 0.3s ease-out;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
         }
         
         @keyframes modalSlideIn {
@@ -908,7 +602,7 @@
         }
         
         .modal-title {
-            color: white;
+            color: var(--gray-800);
             font-size: 1.5rem;
             font-weight: 700;
         }
@@ -916,7 +610,7 @@
         .close-btn {
             background: none;
             border: none;
-            color: rgba(255, 255, 255, 0.7);
+            color: var(--gray-500);
             font-size: 1.5rem;
             cursor: pointer;
             padding: 0.5rem;
@@ -925,17 +619,17 @@
         }
         
         .close-btn:hover {
-            background: rgba(255, 255, 255, 0.1);
-            color: white;
+            background: var(--gray-100);
+            color: var(--gray-800);
         }
         
         .form-group {
-            margin-bottom: 1.5rem;
+            margin-bottom: 1rem;
         }
         
         .form-group label {
             display: block;
-            color: white;
+            color: var(--gray-800);
             font-weight: 600;
             margin-bottom: 0.5rem;
         }
@@ -943,91 +637,72 @@
         .form-group input,
         .form-group select {
             width: 100%;
-            padding: 1rem;
-            border: 2px solid rgba(255, 255, 255, 0.3);
-            border-radius: 15px;
-            background: rgba(255, 255, 255, 0.1);
-            backdrop-filter: blur(10px);
-            color: white;
-            font-size: 1rem;
+            padding: 0.75rem;
+            border: 2px solid var(--gray-300);
+            border-radius: 6px;
+            background: var(--white);
+            color: var(--gray-800);
+            font-size: 0.9rem;
             transition: all 0.3s ease;
         }
         
         .form-group input:focus,
         .form-group select:focus {
             outline: none;
-            border-color: #00ff88;
-            background: rgba(255, 255, 255, 0.15);
-            box-shadow: 0 0 25px rgba(0, 255, 136, 0.4);
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(30, 64, 175, 0.1);
         }
         
         .form-group select option {
-            background: rgba(0, 0, 0, 0.9);
-            color: white;
+            background: var(--white);
+            color: var(--gray-800);
         }
         
         .modal-actions {
             display: flex;
-            gap: 1rem;
+            gap: 0.75rem;
             justify-content: flex-end;
-            margin-top: 2rem;
+            margin-top: 1.5rem;
         }
         
         .btn-save, .btn-cancel {
-            padding: 1rem 2rem;
+            padding: 0.75rem 1.5rem;
             border: none;
-            border-radius: 15px;
+            border-radius: 6px;
             cursor: pointer;
             font-weight: 600;
+            font-size: 0.9rem;
             transition: all 0.3s ease;
         }
         
         .btn-save {
-            background: var(--neon-green);
+            background: var(--primary);
             color: white;
         }
         
+        .btn-save:hover {
+            background: var(--primary-dark);
+        }
+        
         .btn-cancel {
-            background: rgba(255, 255, 255, 0.1);
-            color: white;
-            border: 1px solid var(--glass-border);
+            background: var(--gray-200);
+            color: var(--gray-800);
+            border: 1px solid var(--gray-300);
+        }
+        
+        .btn-cancel:hover {
+            background: var(--gray-300);
         }
     </style>
 </head>
 <body>
-    <div class="dashboard">
-        <div class="sidebar">
-            <div class="sidebar-header">
-                <h2><i class="fas fa-bus-alt"></i> Fleet Operations</h2>
-            </div>
-            <ul>
-                <li><a href="${pageContext.request.contextPath}/jsp/admin-dashboard.jsp"><i class="fas fa-chart-pie"></i> Dashboard</a></li>
-                <li><a href="${pageContext.request.contextPath}/jsp/user-management.jsp"><i class="fas fa-users-cog"></i> User Management</a></li>
-                <li><a href="${pageContext.request.contextPath}/jsp/bus-info.jsp" class="active"><i class="fas fa-bus-alt"></i> Fleet Management</a></li>
-                <li><a href="${pageContext.request.contextPath}/schedule-management"><i class="fas fa-route"></i> Route Planning</a></li>
-                <li><a href="${pageContext.request.contextPath}/jsp/admin-feedback.jsp"><i class="fas fa-comment-dots"></i> Feedback Center</a></li>
-                <li><a href="${pageContext.request.contextPath}/jsp/booking.jsp"><i class="fas fa-clipboard-list"></i> Booking Analytics</a></li>
-                <li><a href="${pageContext.request.contextPath}/reports"><i class="fas fa-chart-line"></i> Reports & Insights</a></li>
-                <li><a href="${pageContext.request.contextPath}/settings"><i class="fas fa-cog"></i> System Settings</a></li>
-            </ul>
+    <%@ include file="includes/admin-navbar.jsp" %>
+    
+    <div class="admin-content">
+        <div class="page-header">
+            <h1><i class="fas fa-bus"></i> Fleet Management</h1>
+            <p>Manage your bus fleet operations and vehicle information</p>
         </div>
-
-        <div class="main-content">
-            <div class="header">
-                <h1><i class="fas fa-bus-alt"></i> Fleet Operations Center</h1>
-                <div class="user-info">
-                    <div class="user-avatar">
-                        <i class="fas fa-user-astronaut"></i>
-                    </div>
-                    <div class="user-details">
-                        <span>Welcome, <%= session.getAttribute("userFullName") %></span>
-                        <span class="role-badge">Fleet Administrator</span>
-                    </div>
-                    <a href="${pageContext.request.contextPath}/logout" class="logout-btn">
-                        <i class="fas fa-power-off"></i> Logout
-                    </a>
-                </div>
-            </div>
 
             <div class="stats-section">
                 <div class="stat-card total">
@@ -1074,38 +749,54 @@
             </div>
 
             <div class="buses-grid" id="busesGrid">
+                <% if (buses.isEmpty()) { %>
+                <div style="grid-column: 1 / -1; text-align: center; padding: 3rem; background: rgba(255,255,255,0.95); border-radius: 12px; color: var(--gray-600);">
+                    <i class="fas fa-bus" style="font-size: 3rem; margin-bottom: 1rem; color: var(--gray-400);"></i>
+                    <h3>No buses found</h3>
+                    <p>Click "Deploy New Bus" to add your first bus to the fleet.</p>
+                </div>
+                <% } else { %>
                 <% for (Bus bus : buses) { %>
                 <div class="bus-card <%= bus.getStatus() != null ? bus.getStatus().toLowerCase() : "active" %>" 
-                     data-bus-id="<%= bus.getId() %>" 
-                     data-bus-number="<%= bus.getBusId() != null ? bus.getBusId() : (bus.getBusNumber() != null ? bus.getBusNumber() : "Unknown") %>" 
+                     data-bus-id="<%= bus.getBusId() %>" 
+                     data-bus-number="<%= bus.getBusNumber() != null ? bus.getBusNumber() : "Unknown" %>" 
+                     data-bus-name="<%= bus.getBusName() != null ? bus.getBusName() : "" %>"
                      data-route="<%= bus.getRoute() != null ? bus.getRoute() : "No Route" %>" 
-                     data-status="<%= bus.getStatus() != null ? bus.getStatus() : "Active" %>"
+                     data-status="<%= bus.getStatus() != null ? bus.getStatus() : "available" %>"
                      data-model="<%= bus.getModel() != null ? bus.getModel() : "" %>"
                      data-capacity="<%= bus.getCapacity() %>">
+                    
                     <div class="bus-icon <%= bus.getStatus() != null ? bus.getStatus().toLowerCase() : "active" %>">
                         <i class="fas fa-bus"></i>
                     </div>
                     
                     <div class="bus-info">
-                        <div class="bus-number"><%= bus.getBusId() != null ? bus.getBusId() : (bus.getBusNumber() != null ? bus.getBusNumber() : "Unknown") %></div>
-                        <div class="bus-route"><%= bus.getRoute() != null ? bus.getRoute() : "No Route Assigned" %></div>
+                        <div class="bus-number"><%= bus.getBusName() != null && !bus.getBusName().isEmpty() ? bus.getBusName() : bus.getBusId() %></div>
+                        <div class="bus-route"><%= bus.getBusNumber() != null ? bus.getBusNumber() : "No Number" %></div>
                         
                         <span class="status-tag status-<%= bus.getStatus() != null ? bus.getStatus().toLowerCase() : "active" %>">
-                            <%= bus.getStatus() != null ? bus.getStatus().toUpperCase() : "ACTIVE" %>
+                            <%= bus.getStatus() != null ? bus.getStatus() : "Available" %>
                         </span>
                     </div>
                     
+                    <div class="bus-details">
+                        <div><strong>Model:</strong> <%= bus.getModel() != null ? bus.getModel() : "N/A" %></div>
+                        <div><strong>Capacity:</strong> <%= bus.getCapacity() %> seats</div>
+                    </div>
+                    
                     <div class="card-actions">
-                        <button class="btn-edit" data-bus-id="<%= bus.getId() %>">
+                        <button class="btn-edit" data-bus-id="<%= bus.getBusId() %>">
                             <i class="fas fa-edit"></i> Modify
                         </button>
-                        <button class="btn-delete" data-bus-id="<%= bus.getId() %>">
+                        <button class="btn-delete" data-bus-id="<%= bus.getBusId() %>">
                             <i class="fas fa-trash"></i> Remove
                         </button>
                     </div>
                 </div>
                 <% } %>
+                <% } %>
             </div>
+        </div>
             
             <!-- Add Bus Modal -->
             <div id="addModal" class="modal">
@@ -1117,17 +808,27 @@
                     
                     <form id="addBusForm">
                         <div class="form-group">
-                            <label for="addBusId">Bus ID</label>
-                            <input type="text" id="addBusId" name="busId" placeholder="e.g., SL-005" required>
+                            <label for="addBusId">Bus ID *</label>
+                            <input type="text" id="addBusId" name="busId" placeholder="e.g., BUS-001" required readonly>
                         </div>
                         
                         <div class="form-group">
-                            <label for="addModel">Model</label>
+                            <label for="addBusName">Bus Name *</label>
+                            <input type="text" id="addBusName" name="busName" placeholder="e.g., Express Deluxe" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="addBusNumber">Bus Number *</label>
+                            <input type="text" id="addBusNumber" name="busNumber" placeholder="e.g., SL-AB-1234" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="addModel">Model *</label>
                             <input type="text" id="addModel" name="model" placeholder="e.g., Volvo B7R Premium" required>
                         </div>
                         
                         <div class="form-group">
-                            <label for="addCapacity">Capacity</label>
+                            <label for="addCapacity">Capacity *</label>
                             <input type="number" id="addCapacity" name="capacity" min="1" max="100" value="40" required>
                         </div>
                         
@@ -1137,7 +838,7 @@
                         </div>
                         
                         <div class="form-group">
-                            <label for="addStatus">Status</label>
+                            <label for="addStatus">Status *</label>
                             <select id="addStatus" name="status" required>
                                 <option value="available" selected>Available</option>
                                 <option value="maintenance">Maintenance</option>
@@ -1165,18 +866,23 @@
                         <input type="hidden" id="editBusId" name="busId">
                         
                         <div class="form-group">
-                            <label for="editBusNumber">Bus ID</label>
-                            <input type="text" id="editBusNumber" name="busId" required>
+                            <label for="editBusNumber">Bus Number *</label>
+                            <input type="text" id="editBusNumber" name="busNumber" required>
                         </div>
                         
                         <div class="form-group">
-                            <label for="editModel">Model</label>
-                            <input type="text" id="editModel" name="model">
+                            <label for="editBusName">Bus Name *</label>
+                            <input type="text" id="editBusName" name="busName" required>
                         </div>
                         
                         <div class="form-group">
-                            <label for="editCapacity">Capacity</label>
-                            <input type="number" id="editCapacity" name="capacity" min="1" max="100">
+                            <label for="editModel">Model *</label>
+                            <input type="text" id="editModel" name="model" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="editCapacity">Capacity *</label>
+                            <input type="number" id="editCapacity" name="capacity" min="1" max="100" required>
                         </div>
                         
                         <div class="form-group">
@@ -1185,7 +891,7 @@
                         </div>
                         
                         <div class="form-group">
-                            <label for="editStatus">Status</label>
+                            <label for="editStatus">Status *</label>
                             <select id="editStatus" name="status" required>
                                 <option value="available">Available</option>
                                 <option value="maintenance">Maintenance</option>
@@ -1200,8 +906,9 @@
                     </form>
                 </div>
             </div>
-        </div>
     </div>
+
+    <%@ include file="includes/footer.jsp" %>
 
     <script>
         // Search and filter functionality
@@ -1230,6 +937,22 @@
 
         // Add bus functionality
         document.getElementById('addBusBtn').addEventListener('click', function() {
+            // Generate a new bus ID
+            const busCards = document.querySelectorAll('.bus-card');
+            let maxId = 0;
+            busCards.forEach(card => {
+                const busId = card.dataset.busId;
+                if (busId && busId.startsWith('BUS-')) {
+                    const idNum = parseInt(busId.split('-')[1], 10);
+                    if (!isNaN(idNum) && idNum > maxId) {
+                        maxId = idNum;
+                    }
+                }
+            });
+            const newIdNum = maxId + 1;
+            const newBusId = 'BUS-' + String(newIdNum).padStart(3, '0');
+            
+            document.getElementById('addBusId').value = newBusId;
             document.getElementById('addModal').style.display = 'block';
         });
         
@@ -1247,6 +970,9 @@
             }
             
             console.log('🌐 Sending request to: ${pageContext.request.contextPath}/add-bus');
+            
+            // Add debug logging
+            console.log('Sending data:', Object.fromEntries(params));
             
             fetch('${pageContext.request.contextPath}/add-bus', {
                 method: 'POST',
@@ -1300,56 +1026,56 @@
         }
 
         // Edit and delete functionality
-        document.querySelectorAll('.btn-edit').forEach(button => {
-            button.addEventListener('click', function(e) {
-                const busId = this.getAttribute('data-bus-id');
-                console.log('🔧 Edit button clicked for bus ID:', busId);
-                window.currentEvent = e;
-                editBus(busId);
+        document.addEventListener('DOMContentLoaded', function() {
+            document.querySelectorAll('.btn-edit').forEach(button => {
+                button.addEventListener('click', function(e) {
+                    // Pass the button element directly to the editBus function
+                    editBus(this);
+                });
             });
-        });
 
-        document.querySelectorAll('.btn-delete').forEach(button => {
-            button.addEventListener('click', function() {
-                const busId = this.getAttribute('data-bus-id');
-                if (confirm('⚠️ Are you sure you want to remove this bus from the fleet?')) {
-                    deleteBus(busId);
-                }
+            document.querySelectorAll('.btn-delete').forEach(button => {
+                button.addEventListener('click', function() {
+                    const busId = this.getAttribute('data-bus-id');
+                    if (confirm('⚠️ Are you sure you want to remove this bus from the fleet?')) {
+                        deleteBus(busId);
+                    }
+                });
             });
         });
         
-        function editBus(id) {
-            console.log('🔧 Edit bus function called with ID:', id);
-            
-            const button = window.currentEvent ? window.currentEvent.target.closest('.btn-edit') : null;
-            const busCard = button ? button.closest('.bus-card') : null;
-            
+        function editBus(editButton) {
+            const busId = editButton.getAttribute('data-bus-id');
+            console.log('🔧 Edit bus function called for bus ID:', busId);
+
+            const busCard = editButton.closest('.bus-card');
             if (!busCard) {
-                console.error('❌ Bus card not found for ID:', id);
-                alert('Error: Bus card not found. Please refresh the page and try again.');
+                console.error('❌ Bus card not found for ID:', busId);
+                alert('Error: Bus card component not found. Please refresh the page.');
                 return;
             }
-            
-            console.log('📋 Found bus card:', busCard);
-            
+
             const busData = {
-                id: busCard.getAttribute('data-bus-id'),
+                busId: busCard.getAttribute('data-bus-id'), // string bus_id
                 busNumber: busCard.getAttribute('data-bus-number'),
+                busName: busCard.getAttribute('data-bus-name') || busCard.getAttribute('data-bus-number'), // Fallback
                 route: busCard.getAttribute('data-route'),
                 status: busCard.getAttribute('data-status'),
                 model: busCard.getAttribute('data-model'),
                 capacity: busCard.getAttribute('data-capacity')
             };
-            
-            console.log('📋 Bus data:', busData);
-            
-            document.getElementById('editBusId').value = busData.id || id;
+
+            console.log('📋 Bus data for edit:', busData);
+
+            // Populate the form
+            document.getElementById('editBusId').value = busData.busId;
             document.getElementById('editBusNumber').value = busData.busNumber || '';
+            document.getElementById('editBusName').value = busData.busName || '';
             document.getElementById('editModel').value = busData.model || '';
             document.getElementById('editCapacity').value = busData.capacity || '';
             document.getElementById('editRoute').value = busData.route || '';
             document.getElementById('editStatus').value = busData.status || 'available';
-            
+
             document.getElementById('editModal').style.display = 'block';
             console.log('✅ Edit modal opened');
         }
@@ -1401,6 +1127,9 @@
             
             console.log('🌐 Sending request to: ${pageContext.request.contextPath}/update-bus');
             
+            // Log the data being sent
+            console.log('📤 Sending data:', Object.fromEntries(params));
+            
             fetch('${pageContext.request.contextPath}/update-bus', {
                 method: 'POST',
                 headers: {
@@ -1410,6 +1139,9 @@
             })
             .then(response => {
                 console.log('📥 Response status:', response.status);
+                if (!response.ok) {
+                    throw new Error('Server returned ' + response.status + ' ' + response.statusText);
+                }
                 return response.json();
             })
             .then(data => {
@@ -1424,7 +1156,7 @@
             })
             .catch(error => {
                 console.error('❌ Fetch error:', error);
-                alert('❌ System error: Failed to update bus');
+                alert('❌ System error: ' + error.message);
             });
         });
         
